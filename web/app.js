@@ -1,0 +1,285 @@
+// CardioCase – kliens alkalmazás (build nélküli ES-modul)
+import { store } from './store.js';
+import { ECG } from './ecg.js';
+
+const ecg = new ECG();
+const $view = document.getElementById('view');
+const $nav = document.getElementById('nav');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CAT = { stemi: ['STEMI-telefon', '#3A1214', '#FF7B72'], sbo: ['SBO-konzílium', '#3A2414', '#F5A524'], oszt: ['Osztály', '#1F2A37', '#6CB6FF'], amb: ['Ambulancia', '#1B3A2E', '#3FD69A'] };
+const MODES = { learn: ['Tanuló', 'Azonnali visszajelzés minden döntés után, ESC-indoklással.'], exam: ['Vizsga', 'Visszajelzés csak az eset végén.'], shift: ['Ügyelet', 'Fut az óra – döntsön gyorsan, mint éjjel.'] };
+
+const S = { cases: [], byId: {}, mode: localStorage.getItem('cc_mode') || 'learn', filter: 'all', q: '', profile: null, reviews: [], results: [], attempts: [], play: null, ecgq: null, timer: null };
+
+// ---------- segédek ----------
+function hash(str) { let h = 7; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) % 2147483647; return h || 1; }
+function shuffle(arr, key) {
+  let s = hash(key); const r = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a;
+}
+function pill(cat) { const c = CAT[cat] || CAT.sbo; return `<span class="pill" style="background:${c[1]};color:${c[2]}">${c[0]}</span>`; }
+function resultOf(st, pick) { return st.ok.includes(pick) ? 'ok' : (st.part || []).includes(pick) ? 'half' : 'wrong'; }
+function grid(id, w, h, small) {
+  const a = small || 3.58, b = a * 5;
+  return `<defs><pattern id="${id}s" width="${a}" height="${a}" patternUnits="userSpaceOnUse"><path d="M${a} 0 L0 0 0 ${a}" fill="none" stroke="#F2D3D3" stroke-width="0.4"/></pattern><pattern id="${id}l" width="${b}" height="${b}" patternUnits="userSpaceOnUse"><rect width="${b}" height="${b}" fill="url(#${id}s)"/><path d="M${b} 0 L0 0 0 ${b}" fill="none" stroke="#E8B4B4" stroke-width="0.7"/></pattern></defs><rect width="${w}" height="${h}" fill="url(#${id}l)"/>`;
+}
+function svg12(kind, id) {
+  const t = ecg.twelve(kind);
+  const leads = t.leads.map((l) => `<polyline points="${l.pts}" fill="none" stroke="#1A1A1A" stroke-width="0.9" stroke-linejoin="round"/><text x="${l.lx}" y="${l.ly}" font-size="8" font-weight="600" fill="#5A2A2A" font-family="Inter,sans-serif">${l.name}</text>`).join('');
+  return `<div class="paper"><svg viewBox="0 0 358 216" role="img" aria-label="12 elvezetéses EKG">${grid(id, 358, 216)}${leads}<polyline points="${t.rhythm}" fill="none" stroke="#1A1A1A" stroke-width="0.9" stroke-linejoin="round"/><text x="3" y="172" font-size="8" font-weight="600" fill="#5A2A2A">II</text></svg><div class="between" style="padding:4px 10px 6px;font-size:11px;color:#5A4A4A"><span>25 mm/s · 10 mm/mV</span><span>illusztráció</span></div></div>`;
+}
+function svgMon(kind, bad, alarm) {
+  const win = kind === 'nsvt' ? [1.6, 6.6] : [2, 7];
+  const pts = ecg.pts(1, kind, win[0], win[1], 0, 358, 66, 26, 0.5);
+  return `<div class="mon"><div class="between" style="padding:8px 10px 0"><span class="mono" style="font-size:11px;color:var(--g)">II · monitor</span>${alarm ? `<span class="alarm">${esc(alarm)}</span>` : ''}</div><svg viewBox="0 0 358 110" role="img" aria-label="Monitor"><polyline points="${pts}" fill="none" stroke="${bad ? '#FF7B72' : '#3FD69A'}" stroke-width="1.5" stroke-linejoin="round"/></svg></div>`;
+}
+
+// ---------- adatbetöltés ----------
+async function refreshUserData() {
+  [S.reviews, S.results, S.attempts] = await Promise.all([store.reviews(), store.stepResults(), store.attempts()]);
+}
+function dueList() { const now = Date.now(); return S.reviews.filter((r) => r.due_at && new Date(r.due_at).getTime() <= now && S.byId[r.case_id]?.steps[r.step_id]); }
+function bestScore(id) { const a = S.attempts.filter((x) => x.case_id === id && x.mode !== 'review'); return a.length ? Math.max(...a.map((x) => x.score ?? 0)) : null; }
+
+// ---------- navigáció ----------
+const routes = { home: renderHome, case: renderCase, ecg: renderEcg, progress: renderProgress, login: renderLogin, feedback: renderFeedback, join: renderJoin };
+function go(h) { const v = h.replace(/^#\/?/, '#').replace('/', '-'); if (location.hash === v) route(); else location.hash = v; }
+function route() {
+  const raw = location.hash.replace(/^#\/?/, ''); const i = raw.search(/[-/]/); const name = i < 0 ? raw : raw.slice(0, i); const arg = i < 0 ? '' : raw.slice(i + 1);
+  const fn = routes[name] || renderHome;
+  clearInterval(S.timer);
+  const tab = name === 'ecg' ? 'ecg' : name === 'progress' ? 'progress' : name === 'feedback' ? 'feedback' : 'home';
+  $nav.innerHTML = name === 'login' || name === 'join' ? '' : [['home', 'Esetek'], ['ecg', 'EKG'], ['progress', 'Haladás'], ['feedback', 'Visszajelzés']].map(([k, l]) => `<a href="#${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('');
+  fn(arg);
+  window.scrollTo(0, 0);
+}
+
+// ---------- belépés ----------
+function renderLogin() {
+  $view.innerHTML = `<div class="row" style="gap:10px;margin-top:20px"><svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true"><polyline points="2,15 8,15 10,10 13,22 16,4 19,15 26,15" fill="none" stroke="#3FD69A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><h1 class="h1">CardioCase</h1></div>
+  <p class="muted">Esetalapú kardiológiai döntéshozatal – ESC-ajánlások, hazai gyakorlat.</p>
+  <div class="card"><div class="tabs"><button data-act="tab-in" class="${S.loginTab !== 'up' ? 'on' : ''}">Belépés</button><button data-act="tab-up" class="${S.loginTab === 'up' ? 'on' : ''}">Regisztráció</button></div>
+  ${S.loginTab === 'up' ? '<input class="input" id="name" placeholder="Név" autocomplete="name">' : ''}
+  <input class="input" id="email" type="email" placeholder="E-mail" autocomplete="email">
+  <input class="input" id="pw" type="password" placeholder="Jelszó (min. 8 karakter)" autocomplete="${S.loginTab === 'up' ? 'new-password' : 'current-password'}">
+  ${S.loginTab === 'up' ? '<input class="input" id="code" placeholder="Csoportkód (pl. CARDIO-2026)" autocapitalize="characters">' : ''}
+  <button class="btn" data-act="${S.loginTab === 'up' ? 'signup' : 'signin'}">${S.loginTab === 'up' ? 'Regisztráció' : 'Belépés'}</button>
+  <div id="msg" class="muted"></div></div>`;
+}
+function renderJoin() {
+  $view.innerHTML = `<h1 class="h1">Csoportkód</h1><p class="muted">Az esetek csak csoporttagoknak érhetők el. Kérd el a kódot a szervezőtől.</p>
+  <div class="card"><input class="input" id="code" placeholder="Csoportkód" autocapitalize="characters"><button class="btn" data-act="join">Csatlakozás</button><div id="msg" class="muted"></div><button class="link" data-act="signout">Kilépés</button></div>`;
+}
+
+// ---------- kezdőlap ----------
+function renderHome() {
+  const due = dueList();
+  const list = S.cases.filter((c) => (S.filter === 'all' || c.category === S.filter) && (!S.q || (c.title + ' ' + c.topic).toLowerCase().includes(S.q.toLowerCase())));
+  const counts = Object.fromEntries(Object.keys(CAT).map((k) => [k, S.cases.filter((c) => c.category === k).length]));
+  const done = S.cases.filter((c) => bestScore(c.id) !== null).length;
+  $view.innerHTML = `<div class="between"><div class="row"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><polyline points="2,15 8,15 10,10 13,22 16,4 19,15 26,15" fill="none" stroke="#3FD69A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><div style="font-size:20px;font-weight:700">CardioCase</div></div><div class="muted">${esc(S.profile?.display_name || '')}${store.mode === 'demo' ? ' · demo' : ''}</div></div>
+  <div><div class="lbl" style="margin-bottom:8px">Mód</div><div class="grid3">${Object.entries(MODES).map(([k, v]) => `<button class="mode ${S.mode === k ? 'on' : ''}" data-act="mode" data-v="${k}">${v[0]}</button>`).join('')}</div><div class="muted" style="margin-top:8px">${MODES[S.mode][1]}</div></div>
+  <div class="card"><div class="between"><div style="font-size:15px;font-weight:600">Ismétlésre vár</div><div style="font-size:12px;font-weight:600;color:var(--o)">${due.length} döntés</div></div>
+  ${due.length ? `${due.slice(0, 3).map((r) => `<div class="txt">${esc(S.byId[r.case_id].title)} – ${esc(S.byId[r.case_id].steps[r.step_id].n)}</div>`).join('')}<button class="btn" data-act="review">Ismétlés indítása</button>` : '<div class="muted">Most nincs esedékes ismétlés. A rontott döntések 1, 3, 7 és 21 nap múlva jönnek vissza.</div>'}</div>
+  <div class="card"><div class="between"><div style="font-size:15px;font-weight:600">Véletlen eset</div><div class="muted">${done}/${S.cases.length} megoldva</div></div><button class="btn2" data-act="random">Meglepetés eset (még nem megoldott)</button></div>
+  <div class="between"><div class="lbl">Esettár</div><div class="muted">${list.length} eset</div></div>
+  <input class="input" id="search" placeholder="Keresés (pl. WPW, PF, STEMI, CSP)" value="${esc(S.q)}">
+  <div class="row" style="flex-wrap:wrap;gap:6px"><button class="chip ${S.filter === 'all' ? 'on' : ''}" data-act="filter" data-v="all">Mind ${S.cases.length}</button>${Object.entries(CAT).map(([k, v]) => `<button class="chip ${S.filter === k ? 'on' : ''}" data-act="filter" data-v="${k}">${v[0]} ${counts[k]}</button>`).join('')}</div>
+  ${list.map((c) => { const b = bestScore(c.id); return `<button class="libitem" data-act="open" data-v="${c.id}"><span class="between"><span style="font-size:11px;font-weight:600;color:var(--mu)">${CAT[c.category][0]} · ${esc(c.topic)}</span><span class="mono" style="font-size:12px;color:${b === null ? '#6E7681' : b >= 80 ? 'var(--g)' : 'var(--o)'}">${b === null ? 'új' : b + '%'}</span></span><span style="font-size:14px;font-weight:500;line-height:1.35">${esc(c.title)}</span></button>`; }).join('')}`;
+}
+
+// ---------- eset-lejátszó ----------
+function startCase(id, opt = {}) {
+  const c = S.byId[id];
+  const first = opt.step || c.first;
+  S.play = { id, step: first, picks: {}, path: [first], view: c.steps[first].danger ? 'mon' : c.view, mode: opt.review ? 'review' : S.mode, single: !!opt.review, t0: Date.now(), saved: false, queue: opt.queue || null };
+  go('#case-' + id);
+}
+function phaseOf(c, P) {
+  if (P.step === 'summary') return c.summaryPhase;
+  const st = c.steps[P.step]; return P.picks[P.step] ? st.phase.after : st.phase.before;
+}
+function renderCase(id) {
+  const c = S.byId[id];
+  if (!c) return go('#home');
+  if (!S.play || S.play.id !== id) { const c0 = S.byId[id]; S.play = { id, step: c0.first, picks: {}, path: [c0.first], view: c0.view, mode: S.mode, single: false, t0: Date.now(), saved: false, queue: null }; }
+  const P = S.play; const st = c.steps[P.step]; const picked = st ? P.picks[P.step] : null;
+  const learn = P.mode === 'learn' || P.mode === 'review';
+  const ph = phaseOf(c, P) || c.summaryPhase;
+  const has12 = st ? (picked ? st.has12.after : st.has12.before) : true;
+  const show12 = has12 && P.view === '12';
+  const hc = ph.bad ? 'var(--r)' : ph.good ? 'var(--g)' : 'var(--tx)';
+  const sec = Math.floor((Date.now() - P.t0) / 1000);
+  let html = `<div class="between"><button class="btn2" data-act="home">← Kilépés</button><div class="row">${P.mode === 'shift' ? `<span id="clock" class="mono" style="color:var(--o)">${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}</span>` : ''}<span class="pill" style="background:#1F2A37;color:var(--b)">${P.mode === 'review' ? 'Ismétlés' : MODES[P.mode][0]}</span></div></div>
+  <div class="row" style="flex-wrap:wrap">${pill(c.category)}<span class="muted">${esc(c.setting)}</span></div>
+  <div style="font-size:18px;font-weight:700;line-height:1.3">${esc(c.title)}</div>`;
+  if (c.call) html += `<div class="call"><div style="font-size:12px;font-weight:600;color:var(--b)">${esc(c.call[0])}</div><div class="txt" style="font-style:italic;color:var(--tx)">${esc(c.call[1])}</div></div>`;
+  if (c.kit) html += `<div class="card kit"><div class="lbl">${esc(c.kit[0])}</div><div>${c.kit[1].map((k) => `<span style="background:#1B3A2E;color:var(--g)">${esc(k)}</span>`).join('')}${c.kit[2].map((k) => `<span style="background:#21262D;color:var(--mu);text-decoration:line-through">${esc(k)}</span>`).join('')}</div><div style="font-size:11px;color:#6E7681">${esc(c.kit[3])}</div></div>`;
+  html += `<div class="grid3">${[['HR /perc', ph.v[0], hc], ['RR Hgmm', ph.v[1], ph.bad ? 'var(--r)' : 'var(--tx)'], ['SpO₂ %', ph.v[2], ph.bad ? 'var(--r)' : 'var(--tx)']].map(([l, v, col]) => `<div class="vit"><div style="font-size:11px;color:var(--mu)">${l}</div><div class="v" style="color:${col}">${esc(v)}</div></div>`).join('')}</div>`;
+  if (has12) html += `<div class="tabs"><button data-act="view" data-v="mon" class="${show12 ? '' : 'on'}">Monitor</button><button data-act="view" data-v="12" class="${show12 ? 'on' : ''}">12 elvezetés</button></div>`;
+  html += show12 ? svg12(ph.k, 'p') : svgMon(ph.k, ph.bad, ph.alarm);
+  html += `<div class="card txt">${c.history.map(([h, t]) => `<div><b style="color:var(--tx)">${esc(h)}</b> ${esc(t)}</div>`).join('')}</div>`;
+  if (c.labs.length && P.path.length >= c.labsFrom) html += `<div class="card" style="border-color:#1F4A6B"><div class="lbl" style="color:var(--b)">Labor</div>${c.labs.map((l) => `<div class="mono" style="font-size:13px;color:var(--sub)">${esc(l)}</div>`).join('')}</div>`;
+  if (st) {
+    const opts = shuffle(st.o, c.id + ':' + P.step);
+    html += `<div class="lbl">${esc(st.n)}</div><div style="font-size:18px;font-weight:600;line-height:1.3;color:${st.danger ? 'var(--r)' : 'var(--tx)'}">${esc(st.t)}</div>`;
+    html += opts.map(([oid, l]) => {
+      let cls = '', mark = '';
+      if (picked) {
+        if (!learn) cls = oid === picked ? 'sel' : 'dim';
+        else if (st.ok.includes(oid)) { cls = 'ok'; mark = '✓'; }
+        else if ((st.part || []).includes(oid)) { cls = 'half'; mark = '◐'; }
+        else if (oid === picked) { cls = 'bad'; mark = '✗'; }
+        else cls = 'dim';
+      }
+      return `<button class="opt ${cls}" data-act="pick" data-v="${oid}" ${picked ? 'aria-disabled="true"' : ''}><span style="flex:1">${esc(l)}</span><b>${mark}</b></button>`;
+    }).join('');
+    if (picked && learn) {
+      const r = resultOf(st, picked); const cls = r === 'ok' ? 'ok' : r === 'half' ? 'half' : 'bad';
+      const head = r === 'ok' ? '✓ Helyes döntés' : r === 'half' ? '◐ Elfogadható, de van jobb' : '✗ Nem ez a legjobb döntés';
+      const body = r === 'wrong' && st.bad[picked] ? st.bad[picked] + ' ' + st.fb : st.fb;
+      html += `<div class="fb ${cls}"><div style="font-weight:700;font-size:14px">${head}</div><div class="txt">${esc(body)}</div><div class="esc">${esc(st.esc)}</div>${st.hu ? `<div class="hu"><b style="color:var(--b)">Hazai gyakorlat.</b> ${esc(st.hu)}</div>` : ''}<button class="link" data-act="fbk">Megjegyzés ehhez a döntéshez</button></div>`;
+    } else if (picked) html += `<div class="muted" style="padding:10px 12px;border:1px dashed var(--bd);border-radius:10px">Döntés rögzítve – értékelés az eset végén.</div>`;
+    if (picked) html += `<button class="btn" data-act="next">Tovább</button>`;
+  } else html += renderSummary(c, P);
+  $view.innerHTML = html;
+  if (P.mode === 'shift' && st) S.timer = setInterval(() => { const el = document.getElementById('clock'); if (!el) return clearInterval(S.timer); const s2 = Math.floor((Date.now() - P.t0) / 1000); el.textContent = String(Math.floor(s2 / 60)).padStart(2, '0') + ':' + String(s2 % 60).padStart(2, '0'); }, 1000);
+}
+function scoreOf(c, P) {
+  const qs = P.path.filter((k) => c.steps[k]);
+  const pts = qs.reduce((a, k) => a + ({ ok: 1, half: 0.5, wrong: 0 }[resultOf(c.steps[k], P.picks[k])]), 0);
+  return qs.length ? Math.round((100 * pts) / qs.length) : 0;
+}
+function renderSummary(c, P) {
+  const score = scoreOf(c, P);
+  if (!P.saved) {
+    P.saved = true;
+    const steps = P.path.filter((k) => c.steps[k] && P.picks[k]).map((k) => ({ step_id: k, choice: P.picks[k], result: resultOf(c.steps[k], P.picks[k]) }));
+    store.saveAttempt({ case_id: c.id, mode: P.mode, score, seconds: Math.round((Date.now() - P.t0) / 1000), steps }).then(refreshUserData).catch((e) => console.warn('Mentés sikertelen', e));
+  }
+  const wrong = P.path.filter((k) => c.steps[k] && resultOf(c.steps[k], P.picks[k]) !== 'ok').length;
+  let h = `<div class="card" style="flex-direction:row;align-items:center;gap:16px"><div class="mono" style="font-size:40px;font-weight:700;color:${score >= 80 ? 'var(--g)' : 'var(--o)'}">${score}</div><div><div style="font-weight:600">pont a 100-ból</div><div class="muted">${wrong ? wrong + ' döntés bekerült az ismétlési sorba.' : 'Hibátlan.'}</div></div></div>`;
+  h += P.path.filter((k) => c.steps[k]).map((k) => {
+    const st = c.steps[k]; const r = resultOf(st, P.picks[k]); const ch = (st.o.find((o) => o[0] === P.picks[k]) || [])[1] || '–';
+    const best = st.o.filter((o) => st.ok.includes(o[0])).map((o) => o[1]).join(' / ');
+    return `<div class="card"><div class="row" style="align-items:baseline"><b style="color:${r === 'ok' ? 'var(--g)' : r === 'half' ? 'var(--b)' : 'var(--o)'}">${r === 'ok' ? '✓' : r === 'half' ? '◐' : '✗'}</b><b style="font-size:14px">${esc(st.t)}</b></div><div class="txt">Választásod: ${esc(ch)}</div>${r !== 'ok' ? `<div class="txt" style="color:var(--g)">Legjobb: ${esc(best)}</div>` : ''}${P.mode !== 'learn' && P.mode !== 'review' ? `<div class="txt">${esc(st.fb)}</div>` : ''}<div class="esc">${esc(st.esc)}</div></div>`;
+  }).join('');
+  if (P.queue && P.queue.length) h += `<button class="btn" data-act="review-next">Következő ismétlés (${P.queue.length})</button>`;
+  h += `<div class="grid2"><button class="btn2" data-act="restart">Újra</button><button class="btn" data-act="home">Kezdőlap</button></div><button class="link" data-act="fbk-case">Megjegyzés az esethez</button>`;
+  return h;
+}
+
+// ---------- EKG-gyakorló ----------
+function ecgPool() {
+  const pool = [];
+  for (const c of S.cases) for (const [k, st] of Object.entries(c.steps)) if (/EKG|ritmus/i.test(st.n) && st.has12.before) pool.push([c.id, k]);
+  return pool;
+}
+function newEcgQ() { const p = ecgPool(); S.ecgq = { pick: null, item: p[Math.floor(Math.random() * p.length)] }; }
+function renderEcg() {
+  if (!S.ecgq) newEcgQ();
+  const [cid, k] = S.ecgq.item; const c = S.byId[cid]; const st = c.steps[k]; const ph = st.phase.before; const picked = S.ecgq.pick;
+  let h = `<div><h1 class="h1">EKG-kvíz</h1><div class="muted" style="margin-top:4px">Véletlen EKG az esetekből, kórtörténet nélkül · ${ecgPool().length} feladat</div></div>`;
+  h += svg12(ph.k, 'e') + `<div style="font-size:16px;font-weight:600">${esc(st.t)}</div>`;
+  h += shuffle(st.o, 'ecg:' + cid + k).map(([oid, l]) => { let cls = ''; let mark = ''; if (picked) { if (st.ok.includes(oid)) { cls = 'ok'; mark = '✓'; } else if (oid === picked) { cls = 'bad'; mark = '✗'; } else cls = 'dim'; } return `<button class="opt ${cls}" data-act="epick" data-v="${oid}"><span style="flex:1">${esc(l)}</span><b>${mark}</b></button>`; }).join('');
+  if (picked) h += `<div class="fb ${st.ok.includes(picked) ? 'ok' : 'bad'}"><div class="txt">${esc(st.fb)}</div><div class="esc">Az eset: ${esc(c.title)}</div></div><div class="grid2"><button class="btn2" data-act="open" data-v="${cid}">Az eset megnyitása</button><button class="btn" data-act="enext">Következő EKG</button></div>`;
+  $view.innerHTML = h;
+}
+
+// ---------- haladás ----------
+function renderProgress() {
+  const topics = {};
+  for (const r of S.results) { const c = S.byId[r.case_id]; if (!c) continue; const t = (c.topic || '').split(' · ')[0] || 'Egyéb'; topics[t] = topics[t] || { n: 0, p: 0 }; topics[t].n++; topics[t].p += r.result === 'ok' ? 1 : r.result === 'half' ? 0.5 : 0; }
+  const rows = Object.entries(topics).filter(([, v]) => v.n >= 2).map(([t, v]) => [t, Math.round((100 * v.p) / v.n), v.n]).sort((a, b) => a[1] - b[1]);
+  const totalQ = S.results.length; const acc = totalQ ? Math.round(100 * S.results.reduce((a, r) => a + (r.result === 'ok' ? 1 : r.result === 'half' ? 0.5 : 0), 0) / totalQ) : 0;
+  const done = S.cases.filter((c) => bestScore(c.id) !== null).length;
+  let h = `<div><h1 class="h1">Haladás</h1><div class="muted" style="margin-top:4px">${done}/${S.cases.length} eset · ${totalQ} döntés · ${acc}% pontosság</div></div>`;
+  if (rows.length) {
+    h += `<div class="card" style="border-color:#5A4316"><div class="txt">Leggyengébb terület: <b style="color:var(--tx)">${esc(rows[0][0])}</b> (${rows[0][1]}%).</div><button class="btn2" data-act="weak" data-v="${esc(rows[0][0])}">Eset ebből a témából</button></div>`;
+    h += rows.map(([t, p, n]) => `<div><div class="between" style="font-size:13px"><span>${esc(t)} <span class="muted">(${n})</span></span><span class="mono">${p}%</span></div><div class="bar"><div style="width:${p}%;background:${p === rows[0][1] ? 'var(--o)' : 'var(--g)'}"></div></div></div>`).join('');
+  } else h += '<div class="muted">Még kevés adat – oldj meg néhány esetet.</div>';
+  h += `<div class="lbl" style="margin-top:8px">Ismétlési sor</div><div class="muted">${dueList().length} esedékes · ${S.reviews.length} összesen a sorban</div>`;
+  h += `<button class="link" data-act="signout">Kilépés</button>`;
+  $view.innerHTML = h;
+}
+
+// ---------- visszajelzések ----------
+async function renderFeedback() {
+  $view.innerHTML = '<div class="muted">Betöltés…</div>';
+  const list = await store.allFeedback();
+  const admin = S.profile?.role === 'admin';
+  let h = `<div><h1 class="h1">Visszajelzések</h1><div class="muted" style="margin-top:4px">${admin ? 'Minden csoporttag megjegyzése az esetekről.' : 'A saját megjegyzéseid.'}</div></div>`;
+  h += list.length ? list.map((f) => { const c = S.byId[f.case_id]; return `<div class="card" style="${f.resolved ? 'opacity:.55' : ''}"><div class="muted">${esc(c?.title || f.case_id)}${f.step_id && c?.steps[f.step_id] ? ' · ' + esc(c.steps[f.step_id].n) : ''}</div><div class="txt" style="color:var(--tx)">${esc(f.body)}</div><div class="between"><span class="muted">${new Date(f.created_at).toLocaleString('hu-HU')}</span>${admin && !f.resolved ? `<button class="link" data-act="resolve" data-v="${f.id}">Megoldva</button>` : ''}</div></div>`; }).join('') : '<div class="muted">Még nincs visszajelzés.</div>';
+  $view.innerHTML = h;
+}
+
+// ---------- események ----------
+document.addEventListener('input', (e) => { if (e.target.id === 'search') { S.q = e.target.value; const pos = e.target.selectionStart; renderHome(); const el = document.getElementById('search'); el.focus(); el.setSelectionRange(pos, pos); } });
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const act = b.dataset.act, v = b.dataset.v; const P = S.play;
+  const msg = (t) => { const m = document.getElementById('msg'); if (m) m.textContent = t; };
+  switch (act) {
+    case 'tab-in': S.loginTab = 'in'; renderLogin(); break;
+    case 'tab-up': S.loginTab = 'up'; renderLogin(); break;
+    case 'signin': { msg('…'); const err = await store.signIn(document.getElementById('email').value.trim(), document.getElementById('pw').value); if (err) msg(err); else boot(); break; }
+    case 'signup': { msg('…'); const err = await store.signUp(document.getElementById('email').value.trim(), document.getElementById('pw').value, document.getElementById('name').value.trim(), document.getElementById('code').value.trim()); if (err) msg(err); else boot(); break; }
+    case 'join': { const err = await store.joinGroup(document.getElementById('code').value.trim()); if (err) msg(err); else boot(); break; }
+    case 'signout': await store.signOut(); S.cases = []; boot(); break;
+    case 'mode': S.mode = v; localStorage.setItem('cc_mode', v); renderHome(); break;
+    case 'filter': S.filter = v; renderHome(); break;
+    case 'open': startCase(v); break;
+    case 'random': { const left = S.cases.filter((c) => bestScore(c.id) === null); const pool = left.length ? left : S.cases; startCase(pool[Math.floor(Math.random() * pool.length)].id); break; }
+    case 'weak': { const pool = S.cases.filter((c) => (c.topic || '').startsWith(v)); startCase(pool[Math.floor(Math.random() * pool.length)].id); break; }
+    case 'review': { const q = dueList().map((r) => [r.case_id, r.step_id]); const [cid, sid] = q.shift(); startCase(cid, { step: sid, review: true, queue: q }); break; }
+    case 'review-next': { const q = P.queue.slice(); const [cid, sid] = q.shift(); startCase(cid, { step: sid, review: true, queue: q }); break; }
+    case 'home': go('#home'); break;
+    case 'view': P.view = v; route(); break;
+    case 'pick': if (!P.picks[P.step]) { P.picks[P.step] = v; route(); } break;
+    case 'next': {
+      const c = S.byId[P.id]; const st = c.steps[P.step];
+      const n = P.single ? 'summary' : (st.next.by[P.picks[P.step]] || st.next.default);
+      const nst = c.steps[n];
+      if (nst && nst.danger) P.view = 'mon'; else if (c.view4[n]) P.view = c.view4[n]; else if (st.danger) P.view = c.view;
+      P.step = n; if (n !== 'summary') P.path.push(n); route(); break;
+    }
+    case 'restart': startCase(P.id); break;
+    case 'fbk': case 'fbk-case': {
+      S.fbTarget = { case_id: P.id, step_id: act === 'fbk' ? P.step : null };
+      const box = document.getElementById('fbbox');
+      box.innerHTML = `<div class="card" style="max-width:560px;margin:auto"><div class="lbl">Megjegyzés</div><div class="muted">${esc(S.byId[P.id].title)}${act === 'fbk' ? ' · ' + esc(S.byId[P.id].steps[P.step].n) : ''}</div><textarea class="input" id="fbtext" placeholder="Pl. hibás dózis, jobb válasz, hazai gyakorlat…"></textarea><div class="grid2"><button class="btn2" data-act="fb-cancel">Mégse</button><button class="btn" data-act="fb-send">Küldés</button></div><div id="fbmsg" class="muted"></div></div>`;
+      box.style.display = 'flex'; document.getElementById('fbtext').focus();
+      break;
+    }
+    case 'fb-cancel': document.getElementById('fbbox').style.display = 'none'; break;
+    case 'fb-send': {
+      const body = document.getElementById('fbtext').value.trim(); if (!body) break;
+      try { await store.sendFeedback(S.fbTarget.case_id, S.fbTarget.step_id, body); document.getElementById('fbbox').style.display = 'none'; } catch (err) { document.getElementById('fbmsg').textContent = 'Nem sikerült menteni: ' + err.message; }
+      break;
+    }
+    case 'epick': if (!S.ecgq.pick) { S.ecgq.pick = v; renderEcg(); } break;
+    case 'enext': newEcgQ(); renderEcg(); window.scrollTo(0, 0); break;
+    case 'resolve': await store.resolveFeedback(Number(v) || v); renderFeedback(); break;
+  }
+});
+
+// ---------- indulás ----------
+async function boot() {
+  $view.innerHTML = '<div class="muted">Betöltés…</div>';
+  try {
+    await store.init();
+    const u = await store.user();
+    if (!u) { location.hash = '#login'; return route(); }
+    S.profile = await store.profile();
+    if (!S.profile?.group_id) { location.hash = '#join'; return route(); }
+    S.cases = await store.loadCases();
+    S.cases.sort((a, b) => Object.keys(CAT).indexOf(a.category) - Object.keys(CAT).indexOf(b.category));
+    S.byId = Object.fromEntries(S.cases.map((c) => [c.id, c]));
+    await refreshUserData();
+    if (!location.hash || /login|join/.test(location.hash)) location.hash = '#home'; else route();
+  } catch (err) {
+    $view.innerHTML = `<div class="card"><b>Hiba a betöltéskor</b><div class="muted">${esc(err.message || err)}</div><button class="btn2" data-act="signout">Újra belépés</button></div>`;
+  }
+}
+window.addEventListener('hashchange', () => { if (S.cases.length || /login|join/.test(location.hash)) route(); });
+boot();
