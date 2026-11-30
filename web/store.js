@@ -49,8 +49,8 @@ class LiveStore {
     const { error } = await this.sb.auth.signUp({ email, password, options: { data: { display_name: name }, emailRedirectTo: location.origin + '/' } });
     if (error) return error.message;
     const { data } = await this.sb.auth.getSession();
-    if (!data.session) return 'Megerősítő e-mailt küldtünk. Kattints a linkre, majd lépj be – a csoportkódot belépés után is megadhatod.';
-    return this.joinGroup(code);
+    if (!data.session) return 'Megerősítő e-mailt küldtünk. Kattints a linkre, majd lépj be.';
+    return null;
   }
   async signOut() { await this.sb.auth.signOut(); }
   async joinGroup(code) { const { error } = await this.sb.rpc('join_group', { code }); return error?.message || null; }

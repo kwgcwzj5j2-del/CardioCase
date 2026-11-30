@@ -105,7 +105,7 @@ grant execute on function public.join_group(text) to authenticated;
 -- Segédfüggvények az RLS-hez
 create or replace function public.is_member() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.profiles where id = auth.uid() and group_id is not null);
+  select auth.uid() is not null;  -- csoportkód nélkül: minden bejelentkezett felhasználó tag
 $$;
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as $$

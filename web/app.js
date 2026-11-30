@@ -62,7 +62,6 @@ function renderLogin() {
   ${S.loginTab === 'up' ? '<input class="input" id="name" placeholder="Név" autocomplete="name">' : ''}
   <input class="input" id="email" type="email" placeholder="E-mail" autocomplete="email">
   <input class="input" id="pw" type="password" placeholder="Jelszó (min. 8 karakter)" autocomplete="${S.loginTab === 'up' ? 'new-password' : 'current-password'}">
-  ${S.loginTab === 'up' ? '<input class="input" id="code" placeholder="Csoportkód (pl. CARDIO-2026)" autocapitalize="characters">' : ''}
   <button class="btn" data-act="${S.loginTab === 'up' ? 'signup' : 'signin'}">${S.loginTab === 'up' ? 'Regisztráció' : 'Belépés'}</button>
   <div id="msg" class="muted"></div></div>`;
 }
@@ -223,7 +222,7 @@ document.addEventListener('click', async (e) => {
     case 'tab-in': S.loginTab = 'in'; renderLogin(); break;
     case 'tab-up': S.loginTab = 'up'; renderLogin(); break;
     case 'signin': { msg('…'); const err = await store.signIn(document.getElementById('email').value.trim(), document.getElementById('pw').value); if (err) msg(err); else boot(); break; }
-    case 'signup': { msg('…'); const err = await store.signUp(document.getElementById('email').value.trim(), document.getElementById('pw').value, document.getElementById('name').value.trim(), document.getElementById('code').value.trim()); if (err) msg(err); else boot(); break; }
+    case 'signup': { msg('…'); const err = await store.signUp(document.getElementById('email').value.trim(), document.getElementById('pw').value, document.getElementById('name').value.trim(), ''); if (err) msg(err); else boot(); break; }
     case 'join': { const err = await store.joinGroup(document.getElementById('code').value.trim()); if (err) msg(err); else boot(); break; }
     case 'signout': await store.signOut(); S.cases = []; boot(); break;
     case 'mode': S.mode = v; localStorage.setItem('cc_mode', v); renderHome(); break;
@@ -271,7 +270,6 @@ async function boot() {
     const u = await store.user();
     if (!u) { location.hash = '#login'; return route(); }
     S.profile = await store.profile();
-    if (!S.profile?.group_id) { location.hash = '#join'; return route(); }
     S.cases = await store.loadCases();
     S.cases.sort((a, b) => Object.keys(CAT).indexOf(a.category) - Object.keys(CAT).indexOf(b.category));
     S.byId = Object.fromEntries(S.cases.map((c) => [c.id, c]));
