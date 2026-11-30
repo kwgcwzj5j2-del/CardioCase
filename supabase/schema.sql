@@ -150,3 +150,9 @@ create policy "feedback admin update" on public.feedback for update using (publi
 -- Első csoport – a kódot írd át, mielőtt kiadod!
 insert into public.groups (name, join_code) values ('Honvéd kardiológia', 'CARDIO-2026')
 on conflict (join_code) do nothing;
+
+-- Data API jogosultságok (új Supabase-projekteknél az új táblák alapból nem érhetők el; az RLS továbbra is véd)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on all functions in schema public to authenticated;
