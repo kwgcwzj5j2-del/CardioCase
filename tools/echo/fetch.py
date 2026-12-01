@@ -12,11 +12,14 @@ OK_LIC = re.compile(r'^(CC0|Public domain|PD|CC BY(-SA)? [0-9.]+|CC BY(-SA)?)', 
 def api(**p):
     p.update(format='json', formatversion=2)
     err = None
-    for i in range(6):
+    for i in range(10):
         try:
-            r = S.post(API, data=p, timeout=90); r.raise_for_status(); return r.json()
+            r = S.post(API, data=p, timeout=90)
+            if r.status_code == 429:
+                time.sleep(int(r.headers.get('Retry-After', '20')) + 5 * i); err = '429'; continue
+            r.raise_for_status(); return r.json()
         except Exception as e:
-            err = e; time.sleep(3 * (i + 1))
+            err = e; time.sleep(5 * (i + 1))
     raise RuntimeError(f'api: {err}')
 
 def members(cat, depth, seen):
@@ -39,23 +42,33 @@ def main():
     for r in ROOTS: titles += members(r, 1, seen)
     titles = list(dict.fromkeys(titles)); print('files', len(titles))
     meta = []
-    for i in range(0, len(titles), 20):
-        time.sleep(0.5)
-        d = api(action='query', titles='|'.join(titles[i:i + 20]), prop='imageinfo', iiprop='url|mime|size|extmetadata', iiurlwidth=900)
+    for i in range(0, len(titles), 50):
+        time.sleep(3)
+        d = api(action='query', titles='|'.join(titles[i:i + 50]), prop='imageinfo', iiprop='url|mime|size|extmetadata', iiurlwidth=900)
         for p in d['query']['pages']:
             ii = (p.get('imageinfo') or [{}])[0]; em = ii.get('extmetadata', {})
             lic = strip(em.get('LicenseShortName', {}).get('value'))
             meta.append({'title': p['title'], 'mime': ii.get('mime'), 'url': ii.get('url'), 'thumb': ii.get('thumburl'), 'page': ii.get('descriptionurl'),
                          'license': lic, 'artist': strip(em.get('Artist', {}).get('value'))[:200], 'desc': strip(em.get('ImageDescription', {}).get('value'))[:600],
                          'cats': strip(em.get('Categories', {}).get('value'))[:400], 'w': ii.get('width'), 'h': ii.get('height'), 'dur': ii.get('duration')})
+    vids = [m for m in meta if (m['mime'] or '').startswith('video/') or m['mime'] in ('application/ogg', 'image/gif')]
+    imgs = [m for m in meta if m['mime'] in ('image/jpeg', 'image/png', 'image/webp')]
+    print('videos', len(vids), 'images', len(imgs))
+    meta = vids[:350] + imgs[:250]
     keep = []
+    def dl(url):
+        for i in range(6):
+            r = S.get(url, timeout=120)
+            if r.status_code == 429: time.sleep(int(r.headers.get('Retry-After', '20')) + 5 * i); continue
+            r.raise_for_status(); time.sleep(1); return r.content
+        raise RuntimeError('dl 429')
     for n, m in enumerate(meta):
         if not m['url'] or not OK_LIC.match(m['license'] or ''): print('skip lic', m['title'], m['license']); continue
         mime = m['mime'] or ''
         base = os.path.join(OUT, 'm', f'e{n}')
         try:
             if mime.startswith('video/') or mime == 'application/ogg' or mime == 'image/gif':
-                src = base + '.src'; open(src, 'wb').write(S.get(m['url'], timeout=120).content)
+                src = base + '.src'; open(src, 'wb').write(dl(m['url']))
                 dst = base + '.mp4'
                 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-t', '12', '-an', '-vf', "scale='min(640,iw)':-2,fps=25", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], check=True)
                 os.remove(src)
@@ -63,7 +76,7 @@ def main():
                 m['file'] = f'm/e{n}.mp4'; m['kind'] = 'video'
             elif mime in ('image/jpeg', 'image/png', 'image/webp'):
                 url = m['thumb'] or m['url']
-                open(base + '.jpg', 'wb').write(S.get(url, timeout=120).content)
+                open(base + '.jpg', 'wb').write(dl(url))
                 m['file'] = f'm/e{n}.jpg'; m['kind'] = 'image'
             else:
                 print('skip mime', m['title'], mime); continue
