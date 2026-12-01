@@ -1,0 +1,192 @@
+{
+"NORM": {
+"hu": "Normál EKG",
+"g": "rit",
+"tip": "Sinusritmus 60–100/perc, PQ 120–200 ms, QRS <120 ms, normál tengely, kóros ST–T eltérés nélkül."
+},
+"AFIB": {
+"hu": "Pitvarfibrilláció",
+"g": "rit",
+"tip": "Abszolút irreguláris RR-távolságok, P-hullám helyett fibrillációs (f) hullámok vagy egyenetlen alapvonal – legjobban V1-ben és II-ben látszik."
+},
+"AFLT": {
+"hu": "Pitvarlebegés (flutter)",
+"g": "rit",
+"tip": "Fűrészfogszerű F-hullámok kb. 250–350/perc frekvenciával, II, III, aVF-ben és V1-ben; gyakran 2:1 vagy változó vezetés."
+},
+"STACH": {
+"hu": "Sinustachycardia",
+"g": "rit",
+"tip": "Sinusritmus >100/perc: minden QRS előtt azonos alakú, II-ben pozitív P-hullám."
+},
+"SBRAD": {
+"hu": "Sinusbradycardia",
+"g": "rit",
+"tip": "Sinusritmus <60/perc, normál P-morfológiával és 1:1 AV-vezetéssel."
+},
+"SARRH": {
+"hu": "Sinusarrhythmia",
+"g": "rit",
+"tip": "Sinusritmus, de az RR-távolság érdemben ingadozik (jellemzően légzéssel összefüggésben), változatlan P-morfológia mellett."
+},
+"SVTAC": {
+"hu": "Supraventricularis tachycardia",
+"g": "rit",
+"tip": "Szabályos, keskeny QRS-es tachycardia; a P-hullám nem látszik, vagy retrográd/eltérő alakú."
+},
+"PSVT": {
+"hu": "Paroxysmalis SVT",
+"g": "rit",
+"tip": "Hirtelen kezdődő és végződő szabályos keskeny QRS-es tachycardia (AVNRT/AVRT); a felvételen gyakran a roham kezdete vagy vége is látszik."
+},
+"PACE": {
+"hu": "Pacemaker-ritmus",
+"g": "cond",
+"tip": "Ingerlési tüske a P és/vagy QRS előtt; jobb kamrai ingerlésnél széles, balszárblokk-szerű QRS. Az ingerlési tüske szűrt felvételen alig látszhat."
+},
+"BIGU": {
+"hu": "Bigeminia",
+"g": "rit",
+"tip": "Minden normál ütést egy extrasystole követ (1:1 kapcsolás) – kamrai vagy supraventricularis eredetű."
+},
+"SVARR": {
+"hu": "Supraventricularis arrhythmia / extrasystolék",
+"g": "rit",
+"tip": "Korai, keskeny QRS-ű ütések eltérő vagy rejtett P-vel, nem teljes kompenzációs pauzával."
+},
+"PAC": {
+"hu": "Pitvari extrasystolék",
+"g": "rit",
+"tip": "Korai, eltérő morfológiájú P-hullám után keskeny QRS; a pauza általában nem teljes kompenzációs."
+},
+"PVC": {
+"hu": "Kamrai extrasystolék",
+"g": "rit",
+"tip": "Korai, széles (≥120 ms), előtte P-hullám nélküli QRS discordans ST–T-vel, gyakran teljes kompenzációs pauzával."
+},
+"1AVB": {
+"hu": "I. fokú AV-blokk",
+"g": "cond",
+"tip": "PQ >200 ms, de minden P-hullámot QRS követ."
+},
+"2AVB": {
+"hu": "II. fokú AV-blokk",
+"g": "cond",
+"tip": "Egyes P-hullámokat nem követ QRS. Mobitz I: progresszív PQ-megnyúlás a kiesésig; Mobitz II: állandó PQ mellett hirtelen kiesés."
+},
+"3AVB": {
+"hu": "III. fokú (teljes) AV-blokk",
+"g": "cond",
+"tip": "AV-disszociáció: a P-hullámok és a QRS-ek egymástól függetlenül, saját frekvenciájukkal futnak; pótritmus."
+},
+"CLBBB": {
+"hu": "Teljes balszárblokk",
+"g": "cond",
+"tip": "QRS ≥120 ms; I, aVL, V5–6-ban széles, csomós R szeptális Q nélkül; V1-ben mély QS/rS; discordans ST–T."
+},
+"CRBBB": {
+"hu": "Teljes jobbszárblokk",
+"g": "cond",
+"tip": "QRS ≥120 ms; V1–2-ben rsR' (M-alak); I-ben és V6-ban széles, elkent S-hullám."
+},
+"IRBBB": {
+"hu": "Inkomplett jobbszárblokk",
+"g": "cond",
+"tip": "rsR' V1–2-ben, de a QRS 110–119 ms."
+},
+"LAFB": {
+"hu": "Bal anterior hemiblokk",
+"g": "cond",
+"tip": "Bal tengelyeltérés (−45° vagy balrább), qR aVL-ben, rS II, III, aVF-ben, QRS <120 ms."
+},
+"LPFB": {
+"hu": "Bal posterior hemiblokk",
+"g": "cond",
+"tip": "Jobb tengely (kb. +90–180°), rS I-ben és aVL-ben, qR III-ban és aVF-ben – jobbkamra-hypertrophia és lateralis infarktus kizárása után."
+},
+"WPW": {
+"hu": "WPW (preexcitáció)",
+"g": "cond",
+"tip": "Rövid PQ (<120 ms), delta-hullám, kiszélesedett QRS és másodlagos ST–T eltérés."
+},
+"IVCD": {
+"hu": "Nem specifikus intraventricularis vezetési zavar",
+"g": "cond",
+"tip": "QRS >110 ms, de sem bal-, sem jobbszárblokk kritériumait nem teljesíti."
+},
+"LVH": {
+"hu": "Balkamra-hypertrophia",
+"g": "hyp",
+"tip": "Feszültségkritériumok (Sokolow–Lyon: S V1 + R V5/6 ≥35 mm; Cornell: R aVL + S V3 >28 mm férfi / >20 mm nő), gyakran laterális strain (ST-depresszió, aszimmetrikus T-negativitás)."
+},
+"RVH": {
+"hu": "Jobbkamra-hypertrophia",
+"g": "hyp",
+"tip": "Jobb tengely, V1-ben domináns R (R/S >1), mély S V5–6-ban, jobb oldali strain V1–3-ban."
+},
+"LAO/LAE": {
+"hu": "Balpitvar-megnagyobbodás",
+"g": "hyp",
+"tip": "Széles (≥120 ms), kétpúpú P II-ben (P mitrale); V1-ben széles, mély negatív terminális P-szár."
+},
+"RAO/RAE": {
+"hu": "Jobbpitvar-megnagyobbodás",
+"g": "hyp",
+"tip": "Csúcsos, >2,5 mm magas P II, III, aVF-ben (P pulmonale); V1-ben magas pozitív P."
+},
+"IMI": {
+"hu": "Inferior infarktus",
+"g": "isch",
+"tip": "Kóros Q-hullámok és/vagy ST–T eltérés II, III, aVF-ben."
+},
+"ASMI": {
+"hu": "Anteroseptalis infarktus",
+"g": "isch",
+"tip": "Q/QS V1–V3-ban, elmaradó R-progresszió."
+},
+"AMI": {
+"hu": "Anterior infarktus",
+"g": "isch",
+"tip": "Q-hullámok / R-vesztés az anterior elvezetésekben (V2–V4)."
+},
+"ALMI": {
+"hu": "Anterolateralis infarktus",
+"g": "isch",
+"tip": "Q-hullámok / R-vesztés V3–V6 és I, aVL elvezetésekben."
+},
+"ILMI": {
+"hu": "Inferolateralis infarktus",
+"g": "isch",
+"tip": "Q-hullámok II, III, aVF és V5–V6 (I, aVL) elvezetésekben."
+},
+"LMI": {
+"hu": "Lateralis infarktus",
+"g": "isch",
+"tip": "Q-hullámok I, aVL, V5–V6 elvezetésekben."
+},
+"ISCAL": {
+"hu": "Anterolateralis ischaemia",
+"g": "isch",
+"tip": "ST-depresszió / T-negativitás I, aVL és V3–V6 elvezetésekben."
+},
+"ISCIN": {
+"hu": "Inferior ischaemia",
+"g": "isch",
+"tip": "ST-depresszió / T-negativitás II, III, aVF-ben."
+},
+"ISCAS": {
+"hu": "Anteroseptalis ischaemia",
+"g": "isch",
+"tip": "ST–T eltérés V1–V4-ben."
+},
+"LNGQT": {
+"hu": "Megnyúlt QT",
+"g": "hyp",
+"tip": "QTc megnyúlt (férfiaknál >450 ms, nőknél >460 ms); mérése II-ben vagy V5-ben, a T-hullám végéig."
+},
+"DIG": {
+"hu": "Digitalishatás",
+"g": "hyp",
+"tip": "Teknőszerű, „sajkaszerű” ST-depresszió, lapos T, rövidült QT – nem feltétlenül toxicitás."
+}
+}
