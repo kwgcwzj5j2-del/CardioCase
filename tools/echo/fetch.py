@@ -11,12 +11,13 @@ OK_LIC = re.compile(r'^(CC0|Public domain|PD|CC BY(-SA)? [0-9.]+|CC BY(-SA)?)', 
 
 def api(**p):
     p.update(format='json', formatversion=2)
-    for i in range(5):
+    err = None
+    for i in range(6):
         try:
-            r = S.get(API, params=p, timeout=60); r.raise_for_status(); return r.json()
-        except Exception:
-            time.sleep(2 * (i + 1))
-    raise RuntimeError('api')
+            r = S.post(API, data=p, timeout=90); r.raise_for_status(); return r.json()
+        except Exception as e:
+            err = e; time.sleep(3 * (i + 1))
+    raise RuntimeError(f'api: {err}')
 
 def members(cat, depth, seen):
     if cat in seen or depth < 0: return []
@@ -35,11 +36,12 @@ def strip(s): return html.unescape(re.sub('<[^>]+>', '', s or '')).strip()
 def main():
     os.makedirs(os.path.join(OUT, 'm'), exist_ok=True)
     titles = []; seen = set()
-    for r in ROOTS: titles += members(r, 2, seen)
+    for r in ROOTS: titles += members(r, 1, seen)
     titles = list(dict.fromkeys(titles)); print('files', len(titles))
     meta = []
-    for i in range(0, len(titles), 40):
-        d = api(action='query', titles='|'.join(titles[i:i + 40]), prop='imageinfo', iiprop='url|mime|size|extmetadata', iiurlwidth=900)
+    for i in range(0, len(titles), 20):
+        time.sleep(0.5)
+        d = api(action='query', titles='|'.join(titles[i:i + 20]), prop='imageinfo', iiprop='url|mime|size|extmetadata', iiurlwidth=900)
         for p in d['query']['pages']:
             ii = (p.get('imageinfo') or [{}])[0]; em = ii.get('extmetadata', {})
             lic = strip(em.get('LicenseShortName', {}).get('value'))
