@@ -1,0 +1,26 @@
+name: Fetch Wikimedia echo set
+on:
+  push:
+    branches: [main]
+    paths: ['tools/echo/fetch.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install requests
+      - run: python tools/echo/fetch.py
+      - name: Commit
+        run: |
+          git config user.name "cardiocase-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add web/echo
+          git commit -m "Wikimedia echo set (auto fetch)" || echo "no changes"
+          git pull --rebase && git push
