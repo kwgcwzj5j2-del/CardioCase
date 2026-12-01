@@ -1,7 +1,8 @@
 """Wikimedia Commons echokardiográfiás képek/videók letöltése (GitHub Actions-ben fut).
 Kimenet: web/echo/m/<n>.jpg|mp4 és web/echo/raw.json (metaadatok, licenc, szerző).
 Csak szabad licenc (CC0, PD, CC BY, CC BY-SA) kerül be."""
-import json, os, re, subprocess, time, html
+import json, os, re, subprocess, time, html, sys, hashlib
+T0 = time.time(); BUDGET = int(os.environ.get('BUDGET_MIN', '45')) * 60
 import requests
 API = 'https://commons.wikimedia.org/w/api.php'
 S = requests.Session(); S.headers['User-Agent'] = 'CardioCase-echo-builder/1.0 (education; github.com/kwgcwzj5j2-del/CardioCase)'
@@ -62,10 +63,18 @@ def main():
             if r.status_code == 429: time.sleep(int(r.headers.get('Retry-After', '20')) + 5 * i); continue
             r.raise_for_status(); time.sleep(1); return r.content
         raise RuntimeError('dl 429')
+    rawp = os.path.join(OUT, 'raw.json')
+    if os.path.exists(rawp):
+        keep = json.load(open(rawp)); done = {k['title'] for k in keep}
+    else: done = set()
     for n, m in enumerate(meta):
+        if m['title'] in done: continue
+        if time.time() - T0 > BUDGET: print('time budget reached', flush=True); break
+        if n % 20 == 0:
+            print('progress', n, len(keep), flush=True); json.dump(keep, open(rawp, 'w'), ensure_ascii=False, indent=0)
         if not m['url'] or not OK_LIC.match(m['license'] or ''): print('skip lic', m['title'], m['license']); continue
         mime = m['mime'] or ''
-        base = os.path.join(OUT, 'm', f'e{n}')
+        nid = hashlib.md5(m['title'].encode()).hexdigest()[:10]; base = os.path.join(OUT, 'm', f'e{nid}')
         try:
             if mime.startswith('video/') or mime == 'application/ogg' or mime == 'image/gif':
                 src = base + '.src'; open(src, 'wb').write(dl(m['url']))
@@ -73,11 +82,11 @@ def main():
                 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-t', '12', '-an', '-vf', "scale='min(640,iw)':-2,fps=25", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], check=True)
                 os.remove(src)
                 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', '0.5', '-i', dst, '-frames:v', '1', '-vf', 'scale=320:-2', base + '_p.jpg'], check=False)
-                m['file'] = f'm/e{n}.mp4'; m['kind'] = 'video'
+                m['file'] = f'm/e{nid}.mp4'; m['poster'] = f'm/e{nid}_p.jpg'; m['kind'] = 'video'
             elif mime in ('image/jpeg', 'image/png', 'image/webp'):
                 url = m['thumb'] or m['url']
                 open(base + '.jpg', 'wb').write(dl(url))
-                m['file'] = f'm/e{n}.jpg'; m['kind'] = 'image'
+                m['file'] = f'm/e{nid}.jpg'; m['kind'] = 'image'
             else:
                 print('skip mime', m['title'], mime); continue
             keep.append(m)
