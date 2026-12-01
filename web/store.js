@@ -33,9 +33,11 @@ class DemoStore {
   async sendFeedback(case_id, step_id, body) { const f = this._get('feedback', []); f.push({ case_id, step_id, body, created_at: new Date().toISOString(), resolved: false, id: Date.now() }); this._set('feedback', f); }
   async allFeedback() { return this._get('feedback', []); }
   async resolveFeedback(id) { const f = this._get('feedback', []).map((x) => (x.id === id ? { ...x, resolved: true } : x)); this._set('feedback', f); }
+  async saveEcg(r) { const a = this._get('ecgres', []); a.push({ ...r, created_at: new Date().toISOString() }); this._set('ecgres', a.slice(-3000)); }
+  async ecgResults() { return this._get('ecgres', []); }
   async adminData() {
     const tag = (x) => ({ ...x, user_id: 'demo' });
-    return { users: [{ id: 'demo', email: 'demo@cardiocase', display_name: 'Demo', role: 'admin', created_at: new Date().toISOString(), last_sign_in_at: new Date().toISOString() }], attempts: this._get('attempts', []).map(tag), results: this._get('steps', []).map(tag), feedback: this._get('feedback', []).map(tag) };
+    return { users: [{ id: 'demo', email: 'demo@cardiocase', display_name: 'Demo', role: 'admin', created_at: new Date().toISOString(), last_sign_in_at: new Date().toISOString() }], attempts: this._get('attempts', []).map(tag), results: this._get('steps', []).map(tag), feedback: this._get('feedback', []).map(tag), ecg: this._get('ecgres', []).map(tag) };
   }
 }
 
@@ -84,7 +86,16 @@ class LiveStore {
   async sendFeedback(case_id, step_id, body) { const { error } = await this.sb.from('feedback').insert({ case_id, step_id, body }); if (error) throw error; }
   async allFeedback() { const { data } = await this.sb.from('feedback').select('*').order('created_at', { ascending: false }); return data || []; }
   async resolveFeedback(id) { await this.sb.from('feedback').update({ resolved: true }).eq('id', id); }
+  async saveEcg(r) {
+    const loc = JSON.parse(localStorage.getItem('cc_ecgres') || '[]'); loc.push({ ...r, created_at: new Date().toISOString() }); localStorage.setItem('cc_ecgres', JSON.stringify(loc.slice(-3000)));
+    const { error } = await this.sb.from('ecg_results').insert(r); if (error) console.warn('ecg_results', error.message);
+  }
+  async ecgResults() {
+    const { data, error } = await this.sb.from('ecg_results').select('ecg_id,label,pick,correct,created_at').eq('user_id', await this._uid()).order('created_at', { ascending: false }).limit(5000);
+    return error ? JSON.parse(localStorage.getItem('cc_ecgres') || '[]') : data;
+  }
   async adminData() {
+    const ecg = await this.sb.from('ecg_results').select('user_id,ecg_id,label,pick,correct,created_at').order('created_at', { ascending: false }).limit(20000);
     const [u, a, r, f] = await Promise.all([
       this.sb.rpc('admin_users'),
       this.sb.from('attempts').select('user_id,case_id,score,mode,seconds,created_at').order('created_at', { ascending: false }).limit(10000),
@@ -92,7 +103,7 @@ class LiveStore {
       this.sb.from('feedback').select('*').order('created_at', { ascending: false }),
     ]);
     const err = u.error || a.error || r.error || f.error; if (err) throw err;
-    return { users: u.data || [], attempts: a.data || [], results: r.data || [], feedback: f.data || [] };
+    return { users: u.data || [], attempts: a.data || [], results: r.data || [], feedback: f.data || [], ecg: ecg.error ? [] : ecg.data || [] };
   }
 }
 

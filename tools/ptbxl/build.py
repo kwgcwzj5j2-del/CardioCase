@@ -15,7 +15,7 @@ from scipy.signal import medfilt
 
 BASE = 'https://physionet.org/files/ptb-xl/1.0.3/'
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'web', 'ecg')
-PER_LABEL = int(os.environ.get('PER_LABEL', '10'))
+PER_LABEL = int(os.environ.get('PER_LABEL', '12'))
 TARGET = json.load(open(os.path.join(os.path.dirname(__file__), 'labels.json'), encoding='utf-8'))
 RHYTHM = {'SR', 'AFIB', 'AFLT', 'STACH', 'SBRAD', 'SARRH', 'SVTAC', 'PSVT', 'PACE', 'BIGU', 'TRIGU', 'SVARR'}
 # jelentéktelen kísérő állítások, amelyek nem teszik kétértelművé a fő diagnózist
@@ -97,7 +97,7 @@ def main():
         row = db.loc[eid]
         age = int(row.age) if not np.isnan(row.age) else None
         idx.append({
-            'id': int(eid), 'label': row.label if eid in good.index else None,
+            'id': int(eid), 'label': None,
             'age': ('90+' if age and age >= 90 else age), 'sex': 'nő' if row.sex == 1 else 'férfi',
             'codes': {k: int(v) for k, v in row.codes.items()},
             'axis': axis_hu.get(str(row.heart_axis), None),

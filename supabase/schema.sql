@@ -174,3 +174,18 @@ begin
 end $$;
 revoke all on function public.admin_users() from public, anon;
 grant execute on function public.admin_users() to authenticated;
+
+-- Valódi EKG-eredmények (PTB-XL kvíz)
+create table if not exists public.ecg_results (
+  id bigserial primary key,
+  user_id uuid not null references auth.users(id) on delete cascade default auth.uid(),
+  ecg_id int not null, label text not null, pick text not null, correct boolean not null,
+  created_at timestamptz not null default now()
+);
+alter table public.ecg_results enable row level security;
+drop policy if exists "ecg own" on public.ecg_results;
+create policy "ecg own" on public.ecg_results for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "ecg admin read" on public.ecg_results;
+create policy "ecg admin read" on public.ecg_results for select using (public.is_admin());
+grant select, insert on public.ecg_results to authenticated;
+grant usage, select on sequence public.ecg_results_id_seq to authenticated;
