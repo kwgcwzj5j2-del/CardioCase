@@ -61,8 +61,10 @@ class LiveStore {
   async signOut() { this._u = null; await this.sb.auth.signOut(); }
   async joinGroup(code) { const { error } = await this.sb.rpc('join_group', { code }); return error?.message || null; }
   async loadCases() {
+    // Az esetek tartalma a telepített cases.json-ból jön, így minden javítás automatikusan kikerül (nem kell SQL-t futtatni).
+    const r = await fetch('./cases.json', { cache: 'no-cache' }); if (r.ok) return r.json();
     const { data, error } = await this.sb.from('cases').select('id,data').eq('published', true);
-    if (error) throw error; return data.map((r) => r.data);
+    if (error) throw error; return data.map((x) => x.data);
   }
   async saveAttempt(a) {
     const { data: att, error } = await this.sb.from('attempts').insert({ case_id: a.case_id, mode: a.mode, score: a.score, seconds: a.seconds }).select('id').single();
