@@ -45,17 +45,21 @@ def main():
     meta = []
     for i in range(0, len(titles), 50):
         time.sleep(3)
-        d = api(action='query', titles='|'.join(titles[i:i + 50]), prop='imageinfo', iiprop='url|mime|size|extmetadata', iiurlwidth=900)
+        d = api(action='query', titles='|'.join(titles[i:i + 50]), prop='imageinfo', iiprop='url|mime|size|extmetadata|derivatives', iiurlwidth=900)
         for p in d['query']['pages']:
             ii = (p.get('imageinfo') or [{}])[0]; em = ii.get('extmetadata', {})
             lic = strip(em.get('LicenseShortName', {}).get('value'))
             meta.append({'title': p['title'], 'mime': ii.get('mime'), 'url': ii.get('url'), 'thumb': ii.get('thumburl'), 'page': ii.get('descriptionurl'),
                          'license': lic, 'artist': strip(em.get('Artist', {}).get('value'))[:200], 'desc': strip(em.get('ImageDescription', {}).get('value'))[:600],
-                         'cats': strip(em.get('Categories', {}).get('value'))[:400], 'w': ii.get('width'), 'h': ii.get('height'), 'dur': ii.get('duration')})
+                         'cats': strip(em.get('Categories', {}).get('value'))[:400], 'w': ii.get('width'), 'h': ii.get('height'), 'dur': ii.get('duration'), 'deriv': [d.get('src') for d in (ii.get('derivatives') or []) if 'transcoded' in (d.get('src') or '')][:6]})
+    if os.environ.get('MODE') == 'meta':
+        json.dump(meta, open(os.path.join(OUT, 'all.json'), 'w'), ensure_ascii=False, indent=0); print('meta saved', len(meta)); return
+    pick = set(json.load(open(os.path.join(os.path.dirname(__file__), 'pick.json'))))
+    meta = [m for m in meta if m['title'] in pick]
     vids = [m for m in meta if (m['mime'] or '').startswith('video/') or m['mime'] in ('application/ogg', 'image/gif')]
     imgs = [m for m in meta if m['mime'] in ('image/jpeg', 'image/png', 'image/webp')]
     print('videos', len(vids), 'images', len(imgs))
-    meta = vids[:350] + imgs[:250]
+    meta = vids + imgs
     keep = []
     def dl(url):
         for i in range(6):
@@ -77,7 +81,8 @@ def main():
         nid = hashlib.md5(m['title'].encode()).hexdigest()[:10]; base = os.path.join(OUT, 'm', f'e{nid}')
         try:
             if mime.startswith('video/') or mime == 'application/ogg' or mime == 'image/gif':
-                src = base + '.src'; open(src, 'wb').write(dl(m['url']))
+                src = base + '.src'; small = [d for d in m.get('deriv') or [] if '360p' in d or '480p' in d]
+                open(src, 'wb').write(dl(small[0] if small else m['url']))
                 dst = base + '.mp4'
                 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', src, '-t', '12', '-an', '-vf', "scale='min(640,iw)':-2,fps=25", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst], check=True)
                 os.remove(src)

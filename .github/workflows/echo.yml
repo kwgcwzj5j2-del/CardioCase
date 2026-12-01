@@ -2,7 +2,7 @@ name: Fetch Wikimedia echo set
 on:
   push:
     branches: [main]
-    paths: ['tools/echo/fetch.py']
+    paths: ['tools/echo/fetch.py', 'tools/echo/pick.json', 'tools/echo/mode']
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,7 +16,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install requests
-      - run: python -u tools/echo/fetch.py
+      - run: MODE=$(cat tools/echo/mode 2>/dev/null) python -u tools/echo/fetch.py
         continue-on-error: true
       - name: Commit
         if: always()
