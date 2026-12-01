@@ -156,3 +156,21 @@ grant usage on schema public to anon, authenticated;
 grant select, insert, update, delete on all tables in schema public to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 grant execute on all functions in schema public to authenticated;
+
+-- Admin fül: admin látja mindenki eredményét és a felhasználók listáját
+drop policy if exists "attempts admin read" on public.attempts;
+create policy "attempts admin read" on public.attempts for select using (public.is_admin());
+drop policy if exists "steps admin read" on public.step_results;
+create policy "steps admin read" on public.step_results for select using (public.is_admin());
+create or replace function public.admin_users()
+returns table (id uuid, email text, display_name text, role text, created_at timestamptz, last_sign_in_at timestamptz)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'Nincs jogosultság'; end if;
+  return query
+    select u.id, u.email::text, p.display_name, p.role, u.created_at, u.last_sign_in_at
+    from auth.users u left join public.profiles p on p.id = u.id
+    order by u.created_at;
+end $$;
+revoke all on function public.admin_users() from public, anon;
+grant execute on function public.admin_users() to authenticated;

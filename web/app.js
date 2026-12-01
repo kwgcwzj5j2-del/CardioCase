@@ -42,14 +42,16 @@ function dueList() { const now = Date.now(); return S.reviews.filter((r) => r.du
 function bestScore(id) { const a = S.attempts.filter((x) => x.case_id === id && x.mode !== 'review'); return a.length ? Math.max(...a.map((x) => x.score ?? 0)) : null; }
 
 // ---------- navigáció ----------
-const routes = { home: renderHome, case: renderCase, ecg: renderEcg, progress: renderProgress, login: renderLogin, feedback: renderFeedback, join: renderJoin };
+const routes = { home: renderHome, case: renderCase, ecg: renderEcg, progress: renderProgress, login: renderLogin, feedback: renderFeedback, join: renderJoin, admin: renderAdmin };
 function go(h) { const v = h.replace(/^#\/?/, '#').replace('/', '-'); if (location.hash === v) route(); else location.hash = v; }
 function route() {
   const raw = location.hash.replace(/^#\/?/, ''); const i = raw.search(/[-/]/); const name = i < 0 ? raw : raw.slice(0, i); const arg = i < 0 ? '' : raw.slice(i + 1);
   const fn = routes[name] || renderHome;
   clearInterval(S.timer);
-  const tab = name === 'ecg' ? 'ecg' : name === 'progress' ? 'progress' : name === 'feedback' ? 'feedback' : 'home';
-  $nav.innerHTML = name === 'login' || name === 'join' ? '' : [['home', 'Esetek'], ['ecg', 'EKG'], ['progress', 'Haladás'], ['feedback', 'Visszajelzés']].map(([k, l]) => `<a href="#${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('');
+  const tab = ['ecg', 'progress', 'feedback', 'admin'].includes(name) ? name : 'home';
+  const tabs = [['home', 'Esetek'], ['ecg', 'EKG'], ['progress', 'Haladás'], ['feedback', 'Visszajelzés']];
+  if (S.profile?.role === 'admin') tabs.push(['admin', 'Admin']);
+  $nav.innerHTML = name === 'login' || name === 'join' ? '' : tabs.map(([k, l]) => `<a href="#${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('');
   fn(arg);
   window.scrollTo(0, 0);
 }
@@ -212,6 +214,55 @@ async function renderFeedback() {
   $view.innerHTML = h;
 }
 
+
+// ---------- admin ----------
+const pts = (r) => (r === 'ok' ? 1 : r === 'half' ? 0.5 : 0);
+const fmtD = (d) => (d ? new Date(d).toLocaleString('hu-HU', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–');
+const MODE_HU = { learn: 'tanuló', exam: 'vizsga', shift: 'ügyelet', review: 'ismétlés' };
+function userStats(uid, D) {
+  const at = D.attempts.filter((a) => a.user_id === uid); const rs = D.results.filter((r) => r.user_id === uid);
+  const full = at.filter((a) => a.mode !== 'review');
+  const cases = new Set(full.map((a) => a.case_id)).size;
+  const avg = full.length ? Math.round(full.reduce((s, a) => s + (a.score ?? 0), 0) / full.length) : null;
+  const acc = rs.length ? Math.round((100 * rs.reduce((s, r) => s + pts(r.result), 0)) / rs.length) : null;
+  const topics = {};
+  for (const r of rs) { const c = S.byId[r.case_id]; if (!c) continue; const t = (c.topic || '').split(' · ')[0] || 'Egyéb'; topics[t] = topics[t] || { n: 0, p: 0 }; topics[t].n++; topics[t].p += pts(r.result); }
+  const weak = Object.entries(topics).filter(([, v]) => v.n >= 2).map(([t, v]) => [t, Math.round((100 * v.p) / v.n), v.n]).sort((a, b) => a[1] - b[1]);
+  return { at, rs, full, cases, avg, acc, weak, last: at[0]?.created_at, fb: D.feedback.filter((f) => f.user_id === uid) };
+}
+async function renderAdmin(arg) {
+  if (S.profile?.role !== 'admin') { $view.innerHTML = '<div class="muted">Ehhez admin jogosultság kell.</div>'; return; }
+  if (!S.admin || !arg) { $view.innerHTML = '<div class="muted">Betöltés…</div>'; try { S.admin = await store.adminData(); } catch (err) { $view.innerHTML = `<div class="card"><div class="lbl">Hiba</div><div class="txt">Az admin adatok nem tölthetők be: ${esc(err.message)}</div><div class="muted">Lehet, hogy a Supabase admin-SQL még nem futott le.</div></div>`; return; } }
+  const D = S.admin; const name = (u) => esc(u?.display_name || u?.email || '?');
+  const uById = Object.fromEntries(D.users.map((u) => [u.id, u]));
+  if (arg && arg !== 'fb') return renderAdminUser(uById[arg], D);
+  const sub = arg === 'fb' ? 'fb' : 'users';
+  const open = D.feedback.filter((f) => !f.resolved).length;
+  const week = Date.now() - 7 * 864e5; const active = new Set(D.attempts.filter((a) => new Date(a.created_at).getTime() > week).map((a) => a.user_id)).size;
+  let h = `<div class="between"><h1 class="h1">Admin</h1><button class="link" data-act="admin-reload">Frissítés</button></div>
+  <div class="grid3">${[['Felhasználó', D.users.length], ['Aktív (7 nap)', active], ['Nyitott visszajelzés', open]].map(([l, v]) => `<div class="vit"><div style="font-size:11px;color:var(--mu)">${l}</div><div class="v">${v}</div></div>`).join('')}</div>
+  <div class="row" style="gap:6px"><a class="chip ${sub === 'users' ? 'on' : ''}" href="#admin" style="display:inline-flex;align-items:center;text-decoration:none">Felhasználók</a><a class="chip ${sub === 'fb' ? 'on' : ''}" href="#admin-fb" style="display:inline-flex;align-items:center;text-decoration:none">Visszajelzések ${open ? '(' + open + ')' : ''}</a></div>`;
+  if (sub === 'users') {
+    const rows = D.users.map((u) => ({ u, st: userStats(u.id, D) })).sort((a, b) => new Date(b.st.last || b.u.last_sign_in_at || 0) - new Date(a.st.last || a.u.last_sign_in_at || 0));
+    h += rows.map(({ u, st }) => `<button class="libitem" data-act="admin-user" data-v="${u.id}"><span class="between"><span style="font-size:14px;font-weight:600">${name(u)}${u.role === 'admin' ? ' <span class="muted">· admin</span>' : ''}</span><span class="mono" style="font-size:12px;color:${st.avg === null ? '#6E7681' : st.avg >= 80 ? 'var(--g)' : 'var(--o)'}">${st.avg === null ? '–' : st.avg + '%'}</span></span><span class="muted">${esc(u.email || '')}</span><span class="muted">${st.cases}/${S.cases.length} eset · ${st.full.length} próbálkozás · pontosság ${st.acc === null ? '–' : st.acc + '%'} · utoljára ${fmtD(st.last || u.last_sign_in_at)}</span></button>`).join('') || '<div class="muted">Még nincs felhasználó.</div>';
+  } else {
+    h += D.feedback.length ? D.feedback.map((f) => { const c = S.byId[f.case_id]; return `<div class="card" style="${f.resolved ? 'opacity:.55' : ''}"><div class="between"><b style="font-size:13px">${name(uById[f.user_id])}</b><span class="muted">${fmtD(f.created_at)}</span></div><div class="muted">${esc(c?.title || f.case_id)}${f.step_id && c?.steps[f.step_id] ? ' · ' + esc(c.steps[f.step_id].n) : ''}</div><div class="txt" style="color:var(--tx)">${esc(f.body)}</div><div class="row" style="gap:16px">${c ? `<button class="link" data-act="open" data-v="${esc(f.case_id)}">Eset megnyitása</button>` : ''}${!f.resolved ? `<button class="link" data-act="admin-resolve" data-v="${f.id}">Megoldva</button>` : '<span class="muted">megoldva</span>'}</div></div>`; }).join('') : '<div class="muted">Még nincs visszajelzés.</div>';
+  }
+  $view.innerHTML = h;
+}
+function renderAdminUser(u, D) {
+  if (!u) { go('#admin'); return; }
+  const st = userStats(u.id, D);
+  let h = `<button class="link" data-act="admin-back">← Felhasználók</button><div><h1 class="h1">${esc(u.display_name || u.email)}</h1><div class="muted" style="margin-top:4px">${esc(u.email || '')} · regisztrált: ${fmtD(u.created_at)} · utolsó belépés: ${fmtD(u.last_sign_in_at)}</div></div>
+  <div class="grid3">${[['Eset', `${st.cases}/${S.cases.length}`], ['Átlagpont', st.avg === null ? '–' : st.avg + '%'], ['Pontosság', st.acc === null ? '–' : st.acc + '%']].map(([l, v]) => `<div class="vit"><div style="font-size:11px;color:var(--mu)">${l}</div><div class="v">${v}</div></div>`).join('')}</div>`;
+  h += '<div class="lbl">Témák (leggyengébb elöl)</div>';
+  h += st.weak.length ? st.weak.map(([t, p, n]) => `<div><div class="between" style="font-size:13px"><span>${esc(t)} <span class="muted">(${n})</span></span><span class="mono">${p}%</span></div><div class="bar"><div style="width:${p}%;background:${p < 60 ? 'var(--r)' : p < 80 ? 'var(--o)' : 'var(--g)'}"></div></div></div>`).join('') : '<div class="muted">Még kevés adat.</div>';
+  h += `<div class="lbl" style="margin-top:8px">Próbálkozások (${st.at.length})</div>`;
+  h += st.at.length ? st.at.slice(0, 60).map((a) => { const c = S.byId[a.case_id]; return `<div class="between" style="font-size:13px;border-bottom:1px solid var(--bd);padding:6px 0"><span style="flex:1">${esc(c?.title || a.case_id)}<br><span class="muted">${MODE_HU[a.mode] || a.mode} · ${fmtD(a.created_at)}${a.seconds ? ' · ' + Math.round(a.seconds / 60) + ' perc' : ''}</span></span><span class="mono" style="color:${(a.score ?? 0) >= 80 ? 'var(--g)' : 'var(--o)'}">${a.score ?? '–'}%</span></div>`; }).join('') : '<div class="muted">Még nem oldott meg esetet.</div>';
+  if (st.fb.length) { h += `<div class="lbl" style="margin-top:8px">Visszajelzései (${st.fb.length})</div>`; h += st.fb.map((f) => `<div class="card" style="${f.resolved ? 'opacity:.55' : ''}"><div class="muted">${esc(S.byId[f.case_id]?.title || f.case_id)} · ${fmtD(f.created_at)}</div><div class="txt" style="color:var(--tx)">${esc(f.body)}</div></div>`).join(''); }
+  $view.innerHTML = h;
+}
+
 // ---------- események ----------
 document.addEventListener('input', (e) => { if (e.target.id === 'search') { S.q = e.target.value; const pos = e.target.selectionStart; renderHome(); const el = document.getElementById('search'); el.focus(); el.setSelectionRange(pos, pos); } });
 document.addEventListener('click', async (e) => {
@@ -259,6 +310,10 @@ document.addEventListener('click', async (e) => {
     case 'epick': if (!S.ecgq.pick) { S.ecgq.pick = v; renderEcg(); } break;
     case 'enext': newEcgQ(); renderEcg(); window.scrollTo(0, 0); break;
     case 'resolve': await store.resolveFeedback(Number(v) || v); renderFeedback(); break;
+    case 'admin-user': go('#admin-' + v); break;
+    case 'admin-back': go('#admin'); break;
+    case 'admin-reload': S.admin = null; renderAdmin(''); break;
+    case 'admin-resolve': { await store.resolveFeedback(Number(v) || v); const f = S.admin.feedback.find((x) => String(x.id) === v); if (f) f.resolved = true; renderAdmin('fb'); break; }
   }
 });
 

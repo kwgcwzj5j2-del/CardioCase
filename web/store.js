@@ -33,6 +33,10 @@ class DemoStore {
   async sendFeedback(case_id, step_id, body) { const f = this._get('feedback', []); f.push({ case_id, step_id, body, created_at: new Date().toISOString(), resolved: false, id: Date.now() }); this._set('feedback', f); }
   async allFeedback() { return this._get('feedback', []); }
   async resolveFeedback(id) { const f = this._get('feedback', []).map((x) => (x.id === id ? { ...x, resolved: true } : x)); this._set('feedback', f); }
+  async adminData() {
+    const tag = (x) => ({ ...x, user_id: 'demo' });
+    return { users: [{ id: 'demo', email: 'demo@cardiocase', display_name: 'Demo', role: 'admin', created_at: new Date().toISOString(), last_sign_in_at: new Date().toISOString() }], attempts: this._get('attempts', []).map(tag), results: this._get('steps', []).map(tag), feedback: this._get('feedback', []).map(tag) };
+  }
 }
 
 class LiveStore {
@@ -52,7 +56,7 @@ class LiveStore {
     if (!data.session) return 'Megerősítő e-mailt küldtünk. Kattints a linkre, majd lépj be.';
     return null;
   }
-  async signOut() { await this.sb.auth.signOut(); }
+  async signOut() { this._u = null; await this.sb.auth.signOut(); }
   async joinGroup(code) { const { error } = await this.sb.rpc('join_group', { code }); return error?.message || null; }
   async loadCases() {
     const { data, error } = await this.sb.from('cases').select('id,data').eq('published', true);
@@ -74,11 +78,22 @@ class LiveStore {
     if (ups.length) await this.sb.from('reviews').upsert(ups);
   }
   async reviews() { const { data } = await this.sb.from('reviews').select('*').lt('box', 4); return data || []; }
-  async stepResults() { const { data } = await this.sb.from('step_results').select('case_id,step_id,result,created_at').order('created_at', { ascending: false }).limit(3000); return data || []; }
-  async attempts() { const { data } = await this.sb.from('attempts').select('case_id,score,mode,created_at').order('created_at', { ascending: false }).limit(1000); return data || []; }
+  async _uid() { if (!this._u) { const { data } = await this.sb.auth.getSession(); this._u = data.session?.user?.id; } return this._u; }
+  async stepResults() { const { data } = await this.sb.from('step_results').select('case_id,step_id,result,created_at').eq('user_id', await this._uid()).order('created_at', { ascending: false }).limit(3000); return data || []; }
+  async attempts() { const { data } = await this.sb.from('attempts').select('case_id,score,mode,created_at').eq('user_id', await this._uid()).order('created_at', { ascending: false }).limit(1000); return data || []; }
   async sendFeedback(case_id, step_id, body) { const { error } = await this.sb.from('feedback').insert({ case_id, step_id, body }); if (error) throw error; }
   async allFeedback() { const { data } = await this.sb.from('feedback').select('*').order('created_at', { ascending: false }); return data || []; }
   async resolveFeedback(id) { await this.sb.from('feedback').update({ resolved: true }).eq('id', id); }
+  async adminData() {
+    const [u, a, r, f] = await Promise.all([
+      this.sb.rpc('admin_users'),
+      this.sb.from('attempts').select('user_id,case_id,score,mode,seconds,created_at').order('created_at', { ascending: false }).limit(10000),
+      this.sb.from('step_results').select('user_id,case_id,step_id,result').limit(50000),
+      this.sb.from('feedback').select('*').order('created_at', { ascending: false }),
+    ]);
+    const err = u.error || a.error || r.error || f.error; if (err) throw err;
+    return { users: u.data || [], attempts: a.data || [], results: r.data || [], feedback: f.data || [] };
+  }
 }
 
-export const store = SUPABASE_URL && SUPABASE_ANON_KEY ? new LiveStore() : new DemoStore();
+export const store = !globalThis.CC_DEMO && SUPABASE_URL && SUPABASE_ANON_KEY ? new LiveStore() : new DemoStore();

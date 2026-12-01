@@ -9,7 +9,7 @@ globalThis.location = { get hash() { return hash; }, set hash(v) { hash = v.star
 globalThis.window = { addEventListener: (t, f) => (handlers[t] ||= []).push(f), scrollTo() {} };
 globalThis.document = { getElementById: mk, addEventListener: (t, f) => (handlers[t] ||= []).push(f) };
 globalThis.fetch = async () => ({ json: async () => JSON.parse(fs.readFileSync('web/cases.json', 'utf8')) });
-globalThis.prompt = () => null; globalThis.alert = () => {};
+globalThis.CC_DEMO = true; globalThis.prompt = () => null; globalThis.alert = () => {};
 const click = async (act, v) => { for (const f of handlers.click) await f({ target: { closest: () => ({ dataset: { act, v } }) } }); };
 await import('../web/app.js');
 await new Promise((r) => setTimeout(r, 50));
@@ -42,9 +42,17 @@ for (const c of cases) {
 await new Promise((r) => setTimeout(r, 50));
 // view toggles, ecg page, progress, review
 await click('home'); await click('filter', 'stemi'); const nStemi = (view().match(/data-act="open"/g) || []).length;
-location.hash = '#/ecg'; const ecgOk = view().includes('EKG-kvíz'); await click('epick', 'x'); await click('enext');
-location.hash = '#/progress'; const prog = view().includes('Haladás');
+location.hash = '#ecg'; const ecgOk = view().includes('EKG-kvíz'); await click('epick', 'x'); await click('enext');
+location.hash = '#progress'; const prog = view().includes('Haladás');
 // induce a wrong answer to create review
 const c0 = cases[0]; await click('open', c0.id); const wrongId = c0.steps[c0.first].o.find((o) => !c0.steps[c0.first].ok.includes(o[0]))[0];
 await click('pick', wrongId); const fbShown = view().includes('Nem ez a legjobb') || view().includes('Elfogadható');
 console.log({ ok, err, totalSteps, nStemi, ecgOk, prog, fbShown, attempts: JSON.parse(ls.cc_attempts || '[]').length });
+// admin
+location.hash = '#admin'; await new Promise((r) => setTimeout(r, 30));
+if (!view().includes('Felhasználók') || !view().includes('Demo')) { console.log('ADMIN ERR', view().slice(0, 300)); } else console.log('admin list ok');
+await click('admin-user', 'demo'); await new Promise((r) => setTimeout(r, 30));
+console.log(view().includes('Próbálkozások') ? 'admin user ok' : 'ADMIN USER ERR ' + view().slice(0, 300));
+location.hash = '#admin-fb'; await new Promise((r) => setTimeout(r, 30));
+console.log(view().includes('Visszajelzések') ? 'admin fb ok' : 'ADMIN FB ERR');
+console.log('nav:', els.nav.innerHTML.includes('#admin') ? 'admin tab ok' : 'NO ADMIN TAB');
