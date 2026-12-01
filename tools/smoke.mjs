@@ -9,7 +9,7 @@ globalThis.location = { get hash() { return hash; }, set hash(v) { hash = v.star
 globalThis.window = { addEventListener: (t, f) => (handlers[t] ||= []).push(f), scrollTo() {} };
 globalThis.document = { getElementById: mk, addEventListener: (t, f) => (handlers[t] ||= []).push(f) };
 globalThis.fetch = async (u) => { const f = 'web/' + String(u).replace(/^\.\//, ''); const ok = fs.existsSync(f); return { ok, json: async () => JSON.parse(fs.readFileSync(ok ? f : 'web/cases.json', 'utf8')) }; };
-globalThis.CC_DEMO = true; globalThis.prompt = () => null; globalThis.alert = () => {};
+globalThis.CC_DEMO = true; ls.cc_welcome_v1 = '1'; globalThis.prompt = () => null; globalThis.alert = () => {};
 const click = async (act, v) => { for (const f of handlers.click) await f({ target: { closest: () => ({ dataset: { act, v } }) } }); };
 await import('../web/app.js');
 await new Promise((r) => setTimeout(r, 50));

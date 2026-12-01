@@ -17,7 +17,7 @@
 </head>
 <body>
 <div id="app" class="app"><main id="view" class="view"></main><nav id="nav" class="nav"></nav></div>
-<div id="fbbox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);padding:16px;align-items:center;z-index:10"></div>
+<div id="fbbox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));align-items:center;z-index:10"></div>
 <script type="module" src="./app.js"></script>
 </body>
 </html>
