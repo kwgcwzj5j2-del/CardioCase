@@ -8,7 +8,7 @@ let hash = '';
 globalThis.location = { get hash() { return hash; }, set hash(v) { hash = v.startsWith('#') ? v : '#' + v; (handlers.hashchange || []).forEach((f) => f()); } };
 globalThis.window = { addEventListener: (t, f) => (handlers[t] ||= []).push(f), scrollTo() {} };
 globalThis.document = { getElementById: mk, addEventListener: (t, f) => (handlers[t] ||= []).push(f) };
-globalThis.fetch = async () => ({ json: async () => JSON.parse(fs.readFileSync('web/cases.json', 'utf8')) });
+globalThis.fetch = async (u) => { const f = 'web/' + String(u).replace(/^\.\//, ''); const ok = fs.existsSync(f); return { ok, json: async () => JSON.parse(fs.readFileSync(ok ? f : 'web/cases.json', 'utf8')) }; };
 globalThis.CC_DEMO = true; globalThis.prompt = () => null; globalThis.alert = () => {};
 const click = async (act, v) => { for (const f of handlers.click) await f({ target: { closest: () => ({ dataset: { act, v } }) } }); };
 await import('../web/app.js');
@@ -41,13 +41,14 @@ for (const c of cases) {
 }
 await new Promise((r) => setTimeout(r, 50));
 // view toggles, ecg page, progress, review
-await click('home'); await click('filter', 'stemi'); const nStemi = (view().match(/data-act="open"/g) || []).length;
-location.hash = '#ecg'; const ecgOk = view().includes('EKG-kvíz'); await click('epick', 'x'); await click('enext');
+location.hash = '#cases'; await click('filter', 'stemi'); const nStemi = (view().match(/data-act="open"/g) || []).length;
+location.hash = '#ecg'; await new Promise((r) => setTimeout(r, 50)); const hub = view().includes('Gyakorlás indítása'); await click('egroup', 'rit'); await new Promise((r) => setTimeout(r, 80)); const realMsg = view().includes('Mi a fő diagnózis'); const opts = (view().match(/data-act="erpick"/g) || []).length; location.hash = '#ecg-case'; const ecgOk = view().includes('EKG-kvíz'); await click('epick', 'x'); await click('enext');
 location.hash = '#progress'; const prog = view().includes('Haladás');
 // induce a wrong answer to create review
 const c0 = cases[0]; await click('open', c0.id); const wrongId = c0.steps[c0.first].o.find((o) => !c0.steps[c0.first].ok.includes(o[0]))[0];
 await click('pick', wrongId); const fbShown = view().includes('Nem ez a legjobb') || view().includes('Elfogadható');
-console.log({ ok, err, totalSteps, nStemi, ecgOk, prog, fbShown, attempts: JSON.parse(ls.cc_attempts || '[]').length });
+location.hash = '#home'; const homeOk = view().includes('EKG-gyakorló');
+console.log({ hub, realMsg, opts, homeOk, ok, err, totalSteps, nStemi, ecgOk, prog, fbShown, attempts: JSON.parse(ls.cc_attempts || '[]').length });
 // admin
 location.hash = '#admin'; await new Promise((r) => setTimeout(r, 30));
 if (!view().includes('Felhasználók') || !view().includes('Demo')) { console.log('ADMIN ERR', view().slice(0, 300)); } else console.log('admin list ok');

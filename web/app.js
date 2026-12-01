@@ -9,7 +9,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const CAT = { stemi: ['STEMI-telefon', '#3A1214', '#FF7B72'], sbo: ['SBO-konzílium', '#3A2414', '#F5A524'], oszt: ['Osztály', '#1F2A37', '#6CB6FF'], amb: ['Ambulancia', '#1B3A2E', '#3FD69A'] };
 const MODES = { learn: ['Tanuló', 'Azonnali visszajelzés minden döntés után, ESC-indoklással.'], exam: ['Vizsga', 'Visszajelzés csak az eset végén.'], shift: ['Ügyelet', 'Fut az óra – döntsön gyorsan, mint éjjel.'] };
 
-const S = { cases: [], byId: {}, mode: localStorage.getItem('cc_mode') || 'learn', filter: 'all', q: '', profile: null, reviews: [], results: [], attempts: [], play: null, ecgq: null, timer: null };
+const S = { cases: [], byId: {}, mode: 'learn', filter: 'all', q: '', profile: null, reviews: [], results: [], attempts: [], play: null, ecgq: null, timer: null };
 
 // ---------- segédek ----------
 function hash(str) { let h = 7; for (const ch of str) h = (h * 31 + ch.charCodeAt(0)) % 2147483647; return h || 1; }
@@ -42,16 +42,17 @@ function dueList() { const now = Date.now(); return S.reviews.filter((r) => r.du
 function bestScore(id) { const a = S.attempts.filter((x) => x.case_id === id && x.mode !== 'review'); return a.length ? Math.max(...a.map((x) => x.score ?? 0)) : null; }
 
 // ---------- navigáció ----------
-const routes = { home: renderHome, case: renderCase, ecg: renderEcg, progress: renderProgress, login: renderLogin, feedback: renderFeedback, join: renderJoin, admin: renderAdmin };
+const routes = { home: renderHome, cases: renderCases, case: renderCase, ecg: renderEcg, progress: renderProgress, login: renderLogin, feedback: renderFeedback, join: renderJoin, admin: renderAdmin };
 function go(h) { const v = h.replace(/^#\/?/, '#').replace('/', '-'); if (location.hash === v) route(); else location.hash = v; }
 function route() {
   const raw = location.hash.replace(/^#\/?/, ''); const i = raw.search(/[-/]/); const name = i < 0 ? raw : raw.slice(0, i); const arg = i < 0 ? '' : raw.slice(i + 1);
   const fn = routes[name] || renderHome;
   clearInterval(S.timer);
-  const tab = ['ecg', 'progress', 'feedback', 'admin'].includes(name) ? name : 'home';
-  const tabs = [['home', 'Esetek'], ['ecg', 'EKG'], ['progress', 'Haladás'], ['feedback', 'Visszajelzés']];
+  const tab = { case: 'cases', feedback: 'progress' }[name] || (routes[name] ? name : 'home');
+  const IC = { home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', cases: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M8 11h8M8 15h5"/>', ecg: '<polyline points="2,12 7,12 9,7 12,18 15,4 17,12 22,12"/>', progress: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', admin: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>' };
+  const tabs = [['home', 'Főoldal'], ['cases', 'Esetek'], ['ecg', 'EKG'], ['progress', 'Haladás']];
   if (S.profile?.role === 'admin') tabs.push(['admin', 'Admin']);
-  $nav.innerHTML = name === 'login' || name === 'join' ? '' : tabs.map(([k, l]) => `<a href="#${k}" class="${tab === k ? 'on' : ''}">${l}</a>`).join('');
+  $nav.innerHTML = name === 'login' || name === 'join' ? '' : tabs.map(([k, l]) => `<a href="#${k}" class="${tab === k ? 'on' : ''}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${IC[k]}</svg><span>${l}</span></a>`).join('');
   fn(arg);
   window.scrollTo(0, 0);
 }
@@ -73,19 +74,30 @@ function renderJoin() {
 }
 
 // ---------- kezdőlap ----------
+const LOGO = '<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><polyline points="2,15 8,15 10,10 13,22 16,4 19,15 26,15" fill="none" stroke="#3FD69A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 function renderHome() {
-  const due = dueList();
+  const due = dueList(); const done = S.cases.filter((c) => bestScore(c.id) !== null).length;
+  const first = (S.profile?.display_name || '').split(' ').slice(-1)[0];
+  const ecgN = S.eidx?.items.length || 0; const ecgDone = S.eres ? new Set(S.eres.map((r) => r.ecg_id)).size : 0;
+  const counts = Object.fromEntries(Object.keys(CAT).map((k) => [k, S.cases.filter((c) => c.category === k).length]));
+  $view.innerHTML = `<div class="row">${LOGO}<div style="font-size:20px;font-weight:700">CardioCase</div></div>
+  <div><h1 class="h1">Szia${first ? ', ' + esc(first) : ''}!</h1><div class="muted" style="margin-top:4px">Mit gyakorolnál ma?</div></div>
+  <div class="grid2">
+    <button class="tile big" data-act="nav" data-v="#cases"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#6CB6FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M8 11h8M8 15h5"/></svg></span><b>Klinikai esetek</b><span>${done}/${S.cases.length} megoldva</span></button>
+    <button class="tile big" data-act="nav" data-v="#ecg"><span class="ic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#3FD69A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,12 7,12 9,7 12,18 15,4 17,12 22,12"/></svg></span><b>EKG-gyakorló</b><span>${ecgN ? `${ecgDone}/${ecgN} valódi EKG` : 'valódi EKG-k'}</span></button>
+  </div>
+  ${due.length ? `<button class="tile wide hl" data-act="review"><b>Ismétlés – ${due.length} döntés vár</b><span>A korábban rontott lépések visszatérnek, hogy rögzüljenek.</span></button>` : ''}
+  <button class="tile wide" data-act="random"><b>Meglepetés eset</b><span>Egy még meg nem oldott eset véletlenszerűen</span></button>
+  <div class="lbl" style="margin-top:6px">Esetek helyzet szerint</div>
+  <div class="grid2">${Object.entries(CAT).map(([k, v]) => `<button class="tile" data-act="catgo" data-v="${k}" style="border-left:3px solid ${v[2]}"><b>${v[0]}</b><span>${counts[k]} eset</span></button>`).join('')}</div>`;
+}
+function renderCases() {
   const list = S.cases.filter((c) => (S.filter === 'all' || c.category === S.filter) && (!S.q || (c.title + ' ' + c.topic).toLowerCase().includes(S.q.toLowerCase())));
   const counts = Object.fromEntries(Object.keys(CAT).map((k) => [k, S.cases.filter((c) => c.category === k).length]));
-  const done = S.cases.filter((c) => bestScore(c.id) !== null).length;
-  $view.innerHTML = `<div class="between"><div class="row"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><polyline points="2,15 8,15 10,10 13,22 16,4 19,15 26,15" fill="none" stroke="#3FD69A" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><div style="font-size:20px;font-weight:700">CardioCase</div></div><div class="muted">${esc(S.profile?.display_name || '')}${store.mode === 'demo' ? ' · demo' : ''}</div></div>
-  <div><div class="lbl" style="margin-bottom:8px">Mód</div><div class="grid3">${Object.entries(MODES).map(([k, v]) => `<button class="mode ${S.mode === k ? 'on' : ''}" data-act="mode" data-v="${k}">${v[0]}</button>`).join('')}</div><div class="muted" style="margin-top:8px">${MODES[S.mode][1]}</div></div>
-  <div class="card"><div class="between"><div style="font-size:15px;font-weight:600">Ismétlésre vár</div><div style="font-size:12px;font-weight:600;color:var(--o)">${due.length} döntés</div></div>
-  ${due.length ? `${due.slice(0, 3).map((r) => `<div class="txt">${esc(S.byId[r.case_id].title)} – ${esc(S.byId[r.case_id].steps[r.step_id].n)}</div>`).join('')}<button class="btn" data-act="review">Ismétlés indítása</button>` : '<div class="muted">Most nincs esedékes ismétlés. A rontott döntések 1, 3, 7 és 21 nap múlva jönnek vissza.</div>'}</div>
-  <div class="card"><div class="between"><div style="font-size:15px;font-weight:600">Véletlen eset</div><div class="muted">${done}/${S.cases.length} megoldva</div></div><button class="btn2" data-act="random">Meglepetés eset (még nem megoldott)</button></div>
-  <div class="between"><div class="lbl">Esettár</div><div class="muted">${list.length} eset</div></div>
+  $view.innerHTML = `<div class="between"><h1 class="h1">Klinikai esetek</h1><button class="link" data-act="random">Meglepetés eset</button></div>
   <input class="input" id="search" placeholder="Keresés (pl. WPW, PF, STEMI, CSP)" value="${esc(S.q)}">
   <div class="row" style="flex-wrap:wrap;gap:6px"><button class="chip ${S.filter === 'all' ? 'on' : ''}" data-act="filter" data-v="all">Mind ${S.cases.length}</button>${Object.entries(CAT).map(([k, v]) => `<button class="chip ${S.filter === k ? 'on' : ''}" data-act="filter" data-v="${k}">${v[0]} ${counts[k]}</button>`).join('')}</div>
+  <div class="muted">${list.length} eset</div>
   ${list.map((c) => { const b = bestScore(c.id); return `<button class="libitem" data-act="open" data-v="${c.id}"><span class="between"><span style="font-size:11px;font-weight:600;color:var(--mu)">${CAT[c.category][0]} · ${esc(c.topic)}</span><span class="mono" style="font-size:12px;color:${b === null ? '#6E7681' : b >= 80 ? 'var(--g)' : 'var(--o)'}">${b === null ? 'új' : b + '%'}</span></span><span style="font-size:14px;font-weight:500;line-height:1.35">${esc(c.title)}</span></button>`; }).join('')}`;
 }
 
@@ -190,8 +202,28 @@ function renderCaseEcg() {
 
 // ---------- valódi EKG-k (PTB-XL) ----------
 const EGROUP = { all: 'Mind', rit: 'Ritmus', cond: 'Vezetés', isch: 'Ischaemia', hyp: 'Egyéb' };
-function ecgTabs() { return `<div class="row" style="gap:6px"><button class="chip ${S.ecgSrc !== 'case' ? 'on' : ''}" data-act="esrc" data-v="real">Valódi EKG-k</button><button class="chip ${S.ecgSrc === 'case' ? 'on' : ''}" data-act="esrc" data-v="case">Esetekből</button></div>`; }
-function renderEcg() { if (S.ecgSrc === 'case') return renderCaseEcg(); return renderRealEcg(); }
+function ecgTabs() { return `<div class="between"><a class="link" href="#ecg">← EKG-gyakorló</a></div>`; }
+function renderEcg(arg) {
+  if (arg !== undefined) S.ecgView = arg || 'hub';
+  if (S.ecgView === 'case') return renderCaseEcg();
+  if (S.ecgView === 'real') return renderRealEcg();
+  return renderEcgHub();
+}
+async function renderEcgHub() {
+  $view.innerHTML = '<div class="muted">Betöltés…</div>';
+  const I = await loadEcgIndex().catch(() => null);
+  const st = I ? ecgStats() : {}; const cnt = (g) => (I ? I.items.filter((it) => g === 'all' || I.labels[it.label].g === g).length : 0);
+  const solved = Object.keys(st).length; const acc = S.eres?.length ? Math.round((100 * S.eres.filter((r) => r.correct).length) / S.eres.length) : null;
+  let h = `<div><h1 class="h1">EKG-gyakorló</h1><div class="muted" style="margin-top:4px">Valódi betegfelvételek: nézd meg, és válaszd ki a fő diagnózist.</div></div>`;
+  if (I) {
+    h += `<div class="grid3">${[['Felvétel', I.items.length], ['Megoldva', solved], ['Helyes', acc === null ? '–' : acc + '%']].map(([l, v]) => `<div class="vit"><div style="font-size:11px;color:var(--mu)">${l}</div><div class="v">${v}</div></div>`).join('')}</div>`;
+    h += `<button class="btn" data-act="egroup" data-v="all">Gyakorlás indítása – vegyes</button><div class="lbl">Vagy válassz témát</div><div class="grid2">`;
+    h += [['rit', 'Ritmuszavarok', 'PF, flutter, extrasystolék, SVT'], ['cond', 'Vezetési zavarok', 'Szárblokkok, AV-blokk, WPW, PM'], ['isch', 'Ischaemia, infarktus', 'Lokalizáció, ST–T eltérések'], ['hyp', 'Hypertrophia és egyéb', 'LVH, RVH, pitvarok, QT']].map(([g, t, d]) => `<button class="tile" data-act="egroup" data-v="${g}"><b>${t}</b><span>${d}</span><span class="mono">${cnt(g)} EKG</span></button>`).join('');
+    h += '</div>';
+  } else h += '<div class="card"><div class="txt">A valódi EKG-készlet most nem érhető el.</div></div>';
+  h += `<div class="lbl" style="margin-top:6px">Klinikai esetekből</div><button class="tile wide" data-act="ecgcase"><b>EKG-k a 100 esetből</b><span>Az esetek EKG- és monitorképei kórtörténet nélkül</span></button>`;
+  $view.innerHTML = h;
+}
 async function loadEcgIndex() {
   if (S.eidx) return S.eidx;
   const [ix, lb] = await Promise.all([fetch('./ecg/index.json').then((r) => (r.ok ? r.json() : null)), fetch('./ecg/labels.json').then((r) => r.json())]);
@@ -212,13 +244,8 @@ function nextRealEcg() {
   const cand = src.filter((it) => it.label === lab); return cand[Math.floor(Math.random() * cand.length)];
 }
 function ecgOptions(it) {
-  const L = S.eidx.labels; const g = L[it.label].g;
-  const have = new Set(S.eidx.items.map((x) => x.label));
-  const same = Object.keys(L).filter((k) => k !== it.label && have.has(k) && (L[k].g === g || (g === 'cond' && k === 'NORM') || (it.label === 'NORM')));
-  const other = Object.keys(L).filter((k) => k !== it.label && have.has(k) && !same.includes(k));
-  const pickN = (arr, n, seed) => shuffle(arr.map((k) => [k]), seed).slice(0, n).map((x) => x[0]);
-  const d = pickN(same, 3, 'd' + it.id + (S.erun?.n || 0)); while (d.length < 3 && other.length) d.push(pickN(other, 1, 'o' + d.length + it.id)[0]);
-  return shuffle([it.label, ...d].map((k) => [k, L[k].hu]), 'eo' + it.id);
+  const L = S.eidx.labels; const dd = (L[it.label].dd || []).filter((k) => L[k]).slice(0, 3);
+  return shuffle([it.label, ...dd].map((k) => [k, L[k].hu]), 'eo' + it.id);
 }
 function realEcgSvg(rec, zoom) {
   const bin = atob(rec.data); const n = rec.n; const buf = new Int16Array(new Uint8Array([...bin].map((c) => c.charCodeAt(0))).buffer);
@@ -230,14 +257,13 @@ function realEcgSvg(rec, zoom) {
   for (let col = 0; col < 4; col++) for (let row = 0; row < 3; row++) {
     const li = col * 3 + row; const y0 = rowH * row + rowH / 2 + 2; const t0 = col * 2.5;
     g += `<polyline points="${seg(lead(li), y0, t0, t0 + 2.5, 1)}" fill="none" stroke="#111" stroke-width="0.32" stroke-linejoin="round"/>`;
-    g += `<text x="${L0 + t0 * mmS + 1}" y="${y0 - 9}" font-size="3.4" font-weight="700" fill="#6B2B2B">${names[li]}</text>`;
+    g += `<text x="${L0 + t0 * mmS + 1}" y="${y0 - 9}" font-size="4.6" font-weight="700" fill="#6B2B2B">${names[li]}</text>`;
     if (col) g += `<line x1="${L0 + t0 * mmS}" x2="${L0 + t0 * mmS}" y1="${y0 - 3}" y2="${y0 + 3}" stroke="#111" stroke-width="0.3"/>`;
   }
   const yR = rowH * 3 + rowH / 2 + 2;
-  g += `<polyline points="${seg(lead(1), yR, 0, 10, 1)}" fill="none" stroke="#111" stroke-width="0.32" stroke-linejoin="round"/><text x="${L0 + 1}" y="${yR - 9}" font-size="3.4" font-weight="700" fill="#6B2B2B">II</text>`;
+  g += `<polyline points="${seg(lead(1), yR, 0, 10, 1)}" fill="none" stroke="#111" stroke-width="0.32" stroke-linejoin="round"/><text x="${L0 + 1}" y="${yR - 9}" font-size="4.6" font-weight="700" fill="#6B2B2B">II</text>`;
   for (let r = 0; r < 4; r++) { const y = rowH * r + rowH / 2 + 2; g += `<polyline points="1,${y} 2,${y} 2,${y - 10} 7,${y - 10} 7,${y} 8,${y}" fill="none" stroke="#111" stroke-width="0.32"/>`; }
-  const px = zoom ? 1100 : 760;
-  return `<div class="paper" style="overflow-x:auto;-webkit-overflow-scrolling:touch"><svg viewBox="0 0 ${W} ${H}" style="width:${px}px;max-width:none" role="img" aria-label="Valódi 12 elvezetéses EKG"><defs><pattern id="sm" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#F2C9C3" stroke-width="0.08"/></pattern><pattern id="bg5" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="url(#sm)"/><path d="M5 0H0V5" fill="none" stroke="#E79A92" stroke-width="0.16"/></pattern></defs><rect width="${W}" height="${H}" fill="#FFF8F6"/><rect width="${W}" height="${H}" fill="url(#bg5)"/>${g}</svg></div><div class="between" style="font-size:11px;color:var(--mu)"><span>25 mm/s · 10 mm/mV · ← görgesd oldalra →</span><button class="link" data-act="ezoom">${zoom ? 'Kisebb' : 'Nagyobb'}</button></div>`;
+  return `<div class="paper" style="overflow-x:auto;-webkit-overflow-scrolling:touch"><svg viewBox="0 0 ${W} ${H}" style="${zoom ? 'width:1100px;max-width:none' : 'width:100%'}" role="img" aria-label="Valódi 12 elvezetéses EKG"><defs><pattern id="sm" width="1" height="1" patternUnits="userSpaceOnUse"><path d="M1 0H0V1" fill="none" stroke="#F2C9C3" stroke-width="0.08"/></pattern><pattern id="bg5" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="url(#sm)"/><path d="M5 0H0V5" fill="none" stroke="#E79A92" stroke-width="0.16"/></pattern></defs><rect width="${W}" height="${H}" fill="#FFF8F6"/><rect width="${W}" height="${H}" fill="url(#bg5)"/>${g}</svg></div><div class="between" style="font-size:11px;color:var(--mu)"><span>25 mm/s · 10 mm/mV${zoom ? ' · görgesd oldalra' : ' · tipp: fordítsd fekvőbe'}</span><button class="link" data-act="ezoom">${zoom ? '− Kicsinyítés' : '+ Nagyítás'}</button></div>`;
 }
 async function renderRealEcg() {
   let h = ecgTabs();
@@ -281,7 +307,7 @@ function renderProgress() {
     h += `<div class="lbl" style="margin-top:8px">Valódi EKG</div><div class="muted">${S.eres.length} megoldás · ${acc2}% helyes${w.length ? ' · leggyengébb: ' + esc(S.eidx.labels[w[0][0]]?.hu || w[0][0]) + ' (' + w[0][1] + '%)' : ''}</div>`;
   }
   h += `<div class="lbl" style="margin-top:8px">Ismétlési sor</div><div class="muted">${dueList().length} esedékes · ${S.reviews.length} összesen a sorban</div>`;
-  h += `<button class="link" data-act="signout">Kilépés</button>`;
+  h += `<div class="grid2" style="margin-top:8px"><button class="btn2" data-act="nav" data-v="#feedback">Megjegyzéseim</button><button class="btn2" data-act="signout">Kilépés</button></div>`;
   $view.innerHTML = h;
 }
 
@@ -357,7 +383,7 @@ function renderAdminUser(u, D) {
 }
 
 // ---------- események ----------
-document.addEventListener('input', (e) => { if (e.target.id === 'search') { S.q = e.target.value; const pos = e.target.selectionStart; renderHome(); const el = document.getElementById('search'); el.focus(); el.setSelectionRange(pos, pos); } });
+document.addEventListener('input', (e) => { if (e.target.id === 'search') { S.q = e.target.value; const pos = e.target.selectionStart; renderCases(); const el = document.getElementById('search'); el.focus(); el.setSelectionRange(pos, pos); } });
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act, v = b.dataset.v; const P = S.play;
@@ -370,13 +396,15 @@ document.addEventListener('click', async (e) => {
     case 'join': { const err = await store.joinGroup(document.getElementById('code').value.trim()); if (err) msg(err); else boot(); break; }
     case 'signout': await store.signOut(); S.cases = []; boot(); break;
     case 'mode': S.mode = v; localStorage.setItem('cc_mode', v); renderHome(); break;
-    case 'filter': S.filter = v; renderHome(); break;
+    case 'filter': S.filter = v; renderCases(); break;
+    case 'catgo': S.filter = v; go('#cases'); break;
+    case 'nav': go(v); break;
     case 'open': startCase(v); break;
     case 'random': { const left = S.cases.filter((c) => bestScore(c.id) === null); const pool = left.length ? left : S.cases; startCase(pool[Math.floor(Math.random() * pool.length)].id); break; }
     case 'weak': { const pool = S.cases.filter((c) => (c.topic || '').startsWith(v)); startCase(pool[Math.floor(Math.random() * pool.length)].id); break; }
     case 'review': { const q = dueList().map((r) => [r.case_id, r.step_id]); const [cid, sid] = q.shift(); startCase(cid, { step: sid, review: true, queue: q }); break; }
     case 'review-next': { const q = P.queue.slice(); const [cid, sid] = q.shift(); startCase(cid, { step: sid, review: true, queue: q }); break; }
-    case 'home': go('#home'); break;
+    case 'home': go('#cases'); break;
     case 'view': P.view = v; route(); break;
     case 'pick': if (!P.picks[P.step]) { P.picks[P.step] = v; route(); } break;
     case 'next': {
@@ -400,8 +428,8 @@ document.addEventListener('click', async (e) => {
       try { await store.sendFeedback(S.fbTarget.case_id, S.fbTarget.step_id, body); document.getElementById('fbbox').style.display = 'none'; } catch (err) { document.getElementById('fbmsg').textContent = 'Nem sikerült menteni: ' + err.message; }
       break;
     }
-    case 'esrc': S.ecgSrc = v; renderEcg(); break;
-    case 'egroup': S.egroup = v; S.erun.cur = null; renderEcg(); break;
+    case 'ecgcase': go('#ecg-case'); break;
+    case 'egroup': S.egroup = v; if (S.erun) S.erun.cur = null; if (S.ecgView === 'real') renderEcg(); else go('#ecg-real'); break;
     case 'ezoom': S.ezoom = !S.ezoom; renderEcg(); break;
     case 'erpick': { const R = S.erun; if (R.pick) break; R.pick = v; R.n++; const ok = v === R.cur.label; if (ok) R.ok++; const rec = { ecg_id: R.cur.id, label: R.cur.label, pick: v, correct: ok }; S.eres = [{ ...rec, created_at: new Date().toISOString() }, ...(S.eres || [])]; renderEcg(); store.saveEcg(rec).catch(() => {}); break; }
     case 'ernext': S.erun.cur = null; renderEcg(); window.scrollTo(0, 0); break;
