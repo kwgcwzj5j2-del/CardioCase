@@ -1,0 +1,802 @@
+{
+"AS": [
+{
+"title": "File:Severe aortic valve stenosis E00259 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe aortic valve stenosis",
+"cd": "PLAX: concentric left ventricle hyperthrophy, thickend aortic valve"
+},
+{
+"title": "File:Stenosis of aortic valve E00860 (CardioNetworks ECHOpedia).webm",
+"ct": "Stenosis of aortic valve",
+"cd": "PLAX: stenotic aortic valve, left ventricle hypertrophy"
+},
+{
+"title": "File:Severe aortic valve stenosis E00260 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe aortic valve stenosis",
+"cd": "PSAX: concentric left ventricle hyperthrophy"
+},
+{
+"title": "File:Stenosis of aortic valve E00861 (CardioNetworks ECHOpedia).webm",
+"ct": "Stenosis of aortic valve",
+"cd": "PLAX with Color Doppler: mild aortic regurgitation"
+},
+{
+"title": "File:Severe aortic valve stenosis E00261 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe aortic valve stenosis",
+"cd": "PSAX: stenotic aortic valve"
+},
+{
+"title": "File:Stenosis of aortic valve E00862 (CardioNetworks ECHOpedia).webm",
+"ct": "Stenosis of aortic valve",
+"cd": "PSAX: severe aortic valve stenosis"
+}
+],
+"AR": [
+{
+"title": "File:Dilated ascending aorta, severe aortic regurgitation E00444 (CardioNetworks ECHOpedia).webm",
+"ct": "Dilated ascending aorta, severe aortic regurgitation",
+"cd": "PLAX: Color Doppler, severe aortic regurgitation"
+},
+{
+"title": "File:Severe aortic regurgitation E00182 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe aortic regurgitation",
+"cd": "PLAX: Color Doppler signal shows severe aortic regurgitation"
+},
+{
+"title": "File:Dilated ascending aorta, severe aortic regurgitation E00446 (CardioNetworks ECHOpedia).webm",
+"ct": "Dilated ascending aorta, severe aortic regurgitation",
+"cd": "A5CH"
+},
+{
+"title": "File:Severe aortic regurgitation E00183 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe aortic regurgitation",
+"cd": "A5CH: Color Doppler signal of severe aortic regurgitation"
+},
+{
+"title": "File:Dilated ascending aorta, severe aortic regurgitation E00447 (CardioNetworks ECHOpedia).webm",
+"ct": "Dilated ascending aorta, severe aortic regurgitation",
+"cd": "A5CH: Color Doppler, severe aortic regurgitation"
+},
+{
+"title": "File:Severe aortic regurgitation E00185 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe aortic regurgitation",
+"cd": "A5CH: aortic valve vegetation"
+}
+],
+"MS": [
+{
+"title": "File:Severe mitral valve stenosis E00608 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe mitral valve stenosis",
+"cd": "PLAX: dilated left atrium, mitral valve is stenotic, \"hockeystick phenomenon\""
+},
+{
+"title": "File:Severe mitral valve stenosis E00609 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe mitral valve stenosis",
+"cd": "PLAX with Color Doppler: mild mitral regurgitation"
+},
+{
+"title": "File:Severe mitral valve stenosis E00610 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe mitral valve stenosis",
+"cd": "A4CH"
+},
+{
+"title": "File:Severe mitral valve stenosis E00611 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe mitral valve stenosis",
+"cd": "A3CH"
+},
+{
+"title": "File:Severe mitral valve stenosis E00612 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe mitral valve stenosis",
+"cd": "A3CH with Color Doppler: high velocity mitral inflow"
+},
+{
+"title": "File:Severe mitral valve stenosis E00613 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe mitral valve stenosis",
+"cd": "A4CH with Color Doppler: high velocity mitral inflow"
+}
+],
+"MVP": [
+{
+"title": "File:Flail of mitral valve E00462 (CardioNetworks ECHOpedia).webm",
+"ct": "Flail of mitral valve",
+"cd": "PLAX: flail of mitral valve"
+},
+{
+"title": "File:Prolaps of AMVL and PMVL E00583 (CardioNetworks ECHOpedia).webm",
+"ct": "Prolaps of AMVL and PMVL",
+"cd": "PLAX: thickend mtral valve leaflets, prolaps of AMVL and PMVL"
+},
+{
+"title": "File:Prolaps of PMVL E00588 (CardioNetworks ECHOpedia).webm",
+"ct": "Prolaps of PMVL",
+"cd": "PLAX: thickend mitral valve leaflets, prolaps of PMVL"
+},
+{
+"title": "File:Severe prolaps of PMVL E00450 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe prolaps of PMVL",
+"cd": "PLAX: prolaps of PMVL, huge amount of pleural effusion"
+},
+{
+"title": "File:Flail of mitral valve E00463 (CardioNetworks ECHOpedia).webm",
+"ct": "Flail of mitral valve",
+"cd": "PLAX: prolaps of PMVL"
+},
+{
+"title": "File:Prolaps of AMVL and PMVL E00585 (CardioNetworks ECHOpedia).webm",
+"ct": "Prolaps of AMVL and PMVL",
+"cd": "PSAX: thickend mtral valve leaflets"
+}
+],
+"MR": [
+{
+"title": "File:Cleft of mitral valve E00356 (CardioNetworks ECHOpedia).webm",
+"ct": "Cleft of mitral valve",
+"cd": "PLAX: color doppler, mitral regurgitation"
+},
+{
+"title": "File:Flail of mitral valve E00464 (CardioNetworks ECHOpedia).webm",
+"ct": "Flail of mitral valve",
+"cd": "PLAX: Color Doppler, severe mitral regurgitation, excentric jet"
+},
+{
+"title": "File:Severe prolaps of PMVL E00451 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe prolaps of PMVL",
+"cd": "PLAX: Color Doppler, severe mitral regurgitation, excentric jet"
+},
+{
+"title": "File:Flail of mitral valve E00466 (CardioNetworks ECHOpedia).webm",
+"ct": "Flail of mitral valve",
+"cd": "A4CH: Color Doppler, severe mitral regurgitation, excentric jet"
+},
+{
+"title": "File:Severe prolaps of PMVL E00455 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe prolaps of PMVL",
+"cd": "A4CH: Color doppler, severe mitral regurgitation"
+}
+],
+"TR": [
+{
+"title": "File:Severe tricuspid regurgitation E00566 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe tricuspid regurgitation",
+"cd": "A4CH: dilated right ventricle and right atrium, pacemaker lead in situ"
+},
+{
+"title": "File:Severe tricuspid regurgitation E00567 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe tricuspid regurgitation",
+"cd": "A4CH with Color Doppler: severe tricuspid regurgitation"
+},
+{
+"title": "File:Severe tricuspid regurgitation E00568 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe tricuspid regurgitation",
+"cd": "A4CH: coronary sinus a vue"
+},
+{
+"title": "File:Severe tricuspid regurgitation E00569 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe tricuspid regurgitation",
+"cd": "PSAX with Color Doppler: severe tricuspid regurgitation"
+},
+{
+"title": "File:Severe tricuspid regurgitation E00571 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe tricuspid regurgitation",
+"cd": "Subcostal view: severe tricuspid regurgitation"
+}
+],
+"BAV": [
+{
+"title": "File:Bicuspid aortic valve E00335 (CardioNetworks ECHOpedia).webm",
+"ct": "Bicuspid aortic valve",
+"cd": "PLAX: bicuspid aortic valve, doming of aortic valve"
+},
+{
+"title": "File:Bicuspid aortic valve E00337 (CardioNetworks ECHOpedia).webm",
+"ct": "Bicuspid aortic valve",
+"cd": "PSAX: bicuspid aortic valve with raphe"
+},
+{
+"title": "File:Bicuspid aortic valve E00338 (CardioNetworks ECHOpedia).webm",
+"ct": "Bicuspid aortic valve",
+"cd": "PSAX: Color Doppler, mild aortic regurgitation"
+},
+{
+"title": "File:Bicuspid aortic valve E00342 (CardioNetworks ECHOpedia).webm",
+"ct": "Bicuspid aortic valve",
+"cd": "PSAX: bicuspid aortic valve"
+},
+{
+"title": "File:Bicuspid aortic valve E00385 (CardioNetworks ECHOpedia).webm",
+"ct": "Bicuspid aortic valve",
+"cd": "PLAX: dilated ascending aorta in patient with bicuspid aortic valve"
+}
+],
+"IE": [
+{
+"title": "File:Aortic valve endocarditis with vegetation E00114 (CardioNetworks ECHOpedia).webm",
+"ct": "Aortic valve endocarditis with vegetation",
+"cd": "PLAX showing an aortic valve vegetation"
+},
+{
+"title": "File:Endocarditis of aortic valve E00252 (CardioNetworks ECHOpedia).webm",
+"ct": "Endocarditis of aortic valve",
+"cd": "PLAX: vegetations on aortic valve, dilated left ventricle and left atrium"
+},
+{
+"title": "File:Endocarditis of aortic valve and mitral valve E00809 (CardioNetworks ECHOpedia).webm",
+"ct": "Endocarditis of aortic valve and mitral valve",
+"cd": "PLAX: vegetations on aortic valve and mitral valve"
+},
+{
+"title": "File:Endocarditis of mitral valve E00404 (CardioNetworks ECHOpedia).webm",
+"ct": "Endocarditis of mitral valve",
+"cd": "PLAX: vegetations on PMVL"
+},
+{
+"title": "File:Aortic valve endocarditis with vegetation E00117 (CardioNetworks ECHOpedia).webm",
+"ct": "Aortic valve endocarditis with vegetation",
+"cd": "PLAX aortic valve vegetation"
+},
+{
+"title": "File:Endocarditis of aortic valve E00409 (CardioNetworks ECHOpedia).webm",
+"ct": "Endocarditis of aortic valve",
+"cd": "PLAX: vegetations on aortic valve"
+}
+],
+"HCM": [
+{
+"title": "File:Apical HCM E00291 (CardioNetworks ECHOpedia).webm",
+"ct": "Apical HCM",
+"cd": "A4CH: apical hypertrophic cardiomyopathy"
+},
+{
+"title": "File:HOCM with SAM E00502 (CardioNetworks ECHOpedia).webm",
+"ct": "HOCM with SAM",
+"cd": "PLAX: concentric hypertrophy of left ventricle, SAM of AMVL"
+},
+{
+"title": "File:HCM, diastolic dysfunction E00542 (CardioNetworks ECHOpedia).webm",
+"ct": "HCM, diastolic dysfunction",
+"cd": "PLAX: concentric left ventricle hypertrophy, poor function"
+},
+{
+"title": "File:Severe Hypertrophic Cardiomyopathy (HCM) MM0001 (CardioNetworks ECHOpedia).webm",
+"ct": "Severe Hypertrophic Cardiomyopathy (HCM)",
+"cd": "A2CH view"
+},
+{
+"title": "File:Apical HCM E00292 (CardioNetworks ECHOpedia).webm",
+"ct": "Apical HCM",
+"cd": "A5CH"
+},
+{
+"title": "File:HOCM with SAM E00503 (CardioNetworks ECHOpedia).webm",
+"ct": "HOCM with SAM",
+"cd": "PLAX with Color Doppler: high velocity turbulent flow in LVOT"
+}
+],
+"AMY": [
+{
+"title": "File:Amyloidosis with severe cardiac involvement E00101 (CardioNetworks ECHOpedia).webm",
+"ct": "Amyloidosis with severe cardiac involvement",
+"cd": "PLAX showing concentric left ventricular hypertrophy"
+},
+{
+"title": "File:Amyloidosis E00192 (CardioNetworks ECHOpedia).webm",
+"ct": "Amyloidosis",
+"cd": "PLAX: concentric left ventricle hypertrophy and pericardial effusion in patient with amyloidosis"
+},
+{
+"title": "File:Amyloidosis with severe cardiac involvement E00102 (CardioNetworks ECHOpedia).webm",
+"ct": "Amyloidosis with severe cardiac involvement",
+"cd": "PSAX shows severe concentric left and right ventricular hypertrophy, thickened mitral leaflets & pericardial effusion"
+},
+{
+"title": "File:Amyloidosis E00193 (CardioNetworks ECHOpedia).webm",
+"ct": "Amyloidosis",
+"cd": "PSAX: concentric left and right ventricle hypertrophy"
+},
+{
+"title": "File:Amyloidosis with severe cardiac involvement E00103 (CardioNetworks ECHOpedia).webm",
+"ct": "Amyloidosis with severe cardiac involvement",
+"cd": "PSAX through aortic valve which has thickened leaflets as well"
+}
+],
+"RCM": [
+{
+"title": "File:Restrictive cardiomyopathy E00696 (CardioNetworks ECHOpedia).webm",
+"ct": "Restrictive cardiomyopathy",
+"cd": "PLAX: dilated left atrium, normal systolic function of left ventricle"
+},
+{
+"title": "File:Restrictive cardiomyopathy E00697 (CardioNetworks ECHOpedia).webm",
+"ct": "Restrictive cardiomyopathy",
+"cd": "PSAX"
+},
+{
+"title": "File:Restrictive cardiomyopathy E00698 (CardioNetworks ECHOpedia).webm",
+"ct": "Restrictive cardiomyopathy",
+"cd": "A4CH: biatrial dilatation"
+}
+],
+"DCM": [
+{
+"title": "File:Dilated cardiomyopathy E00473 (CardioNetworks ECHOpedia).webm",
+"ct": "Dilated cardiomyopathy",
+"cd": "PLAX: dilated poor left ventricle in patient who receives chemotherapy"
+},
+{
+"title": "File:Dilated left ventricle with poor function E00538 (CardioNetworks ECHOpedia).webm",
+"ct": "Dilated left ventricle with poor function",
+"cd": "PLAX: Dilated left ventricle with poor function"
+},
+{
+"title": "File:Dilated cardiomyopathy E00474 (CardioNetworks ECHOpedia).webm",
+"ct": "Dilated cardiomyopathy",
+"cd": "PSAX: dilated poor left ventricle"
+},
+{
+"title": "File:Dilated left ventricle with poor function E00539 (CardioNetworks ECHOpedia).webm",
+"ct": "Dilated left ventricle with poor function",
+"cd": "A4CH"
+},
+{
+"title": "File:Dilated cardiomyopathy E00476 (CardioNetworks ECHOpedia).webm",
+"ct": "Dilated cardiomyopathy",
+"cd": "A4CH: dilated poor left ventricle"
+}
+],
+"NCCM": [
+{
+"title": "File:Non-compaction cardiomyopathy E00637 (CardioNetworks ECHOpedia).webm",
+"ct": "Non-compaction cardiomyopathy",
+"cd": "A5CH"
+},
+{
+"title": "File:Non-compaction cardiomyopathy of left and right venricle E00841 (CardioNetworks ECHOpedia).webm",
+"ct": "Non-compaction cardiomyopathy of left and right venricle",
+"cd": "A4CH"
+},
+{
+"title": "File:Non-compaction cardiomyopathy E00638 (CardioNetworks ECHOpedia).webm",
+"ct": "Non-compaction cardiomyopathy",
+"cd": "A2CH"
+},
+{
+"title": "File:Non-compaction cardiomyopathy of left and right venricle E00842 (CardioNetworks ECHOpedia).webm",
+"ct": "Non-compaction cardiomyopathy of left and right venricle",
+"cd": "A4CH"
+},
+{
+"title": "File:Non-compaction cardiomyopathy E00639 (CardioNetworks ECHOpedia).webm",
+"ct": "Non-compaction cardiomyopathy",
+"cd": "A3CH"
+}
+],
+"LVT": [
+{
+"title": "File:Thrombus in the left ventricle E00163 (CardioNetworks ECHOpedia).webm",
+"ct": "Thrombus in the left ventricle",
+"cd": "stolsel3"
+},
+{
+"title": "File:Thrombus in the apex of left ventricle E00750 (CardioNetworks ECHOpedia).webm",
+"ct": "Thrombus in the apex of left ventricle",
+"cd": "PLAX: thrombus in the apex and basic in left ventricle"
+},
+{
+"title": "File:Thrombus in the left ventricle E00164 (CardioNetworks ECHOpedia).webm",
+"ct": "Thrombus in the left ventricle",
+"cd": "stolsel4"
+},
+{
+"title": "File:Thrombus in the apex of left ventricle E00751 (CardioNetworks ECHOpedia).webm",
+"ct": "Thrombus in the apex of left ventricle",
+"cd": "PSAX"
+},
+{
+"title": "File:Thrombus in the left ventricle E00165 (CardioNetworks ECHOpedia).webm",
+"ct": "Thrombus in the left ventricle",
+"cd": "stolsel7"
+},
+{
+"title": "File:Thrombus in the apex of left ventricle E00752 (CardioNetworks ECHOpedia).webm",
+"ct": "Thrombus in the apex of left ventricle",
+"cd": "A4CH"
+}
+],
+"LVA": [
+{
+"title": "File:24 Cardiac aneurysm E00219 (CardioNetworks ECHOpedia).webm",
+"ct": "24 Cardiac aneurysm",
+"cd": "PLAX: cardiac aneurysm, spontaneous echo contrast"
+},
+{
+"title": "File:Aneurysm of basal inferior wall E00214 (CardioNetworks ECHOpedia).webm",
+"ct": "Aneurysm of basal inferior wall",
+"cd": "A2CH: aneurysm of basal inferior wall"
+},
+{
+"title": "File:Apical aneurysm of LV E00279 (CardioNetworks ECHOpedia).webm",
+"ct": "Apical aneurysm of LV",
+"cd": "PLAX: dilated left ventricle, apical aneurysm"
+},
+{
+"title": "File:Large aneurysm of LV E00286 (CardioNetworks ECHOpedia).webm",
+"ct": "Large aneurysm of LV",
+"cd": "PLAX: large aneurysm of left ventricle"
+},
+{
+"title": "File:24 Cardiac aneurysm E00220 (CardioNetworks ECHOpedia).webm",
+"ct": "24 Cardiac aneurysm",
+"cd": "A4CH: cardiac aneurysm, spontaneous echo contrast"
+}
+],
+"PSEUDO": [
+{
+"title": "File:Free wall rupture of left ventricle E00829 (CardioNetworks ECHOpedia).webm",
+"ct": "Free wall rupture of left ventricle",
+"cd": "Subcostal view: septal rupture"
+},
+{
+"title": "File:Large pseudoaneurysm of posterior wall E00493 (CardioNetworks ECHOpedia).webm",
+"ct": "Large pseudoaneurysm of posterior wall",
+"cd": "PLAX: large pseudoaneurysm of posterior wall"
+},
+{
+"title": "File:Free wall rupture of left ventricle E00830 (CardioNetworks ECHOpedia).webm",
+"ct": "Free wall rupture of left ventricle",
+"cd": "PSAX: septal rupture"
+},
+{
+"title": "File:Large pseudoaneurysm of posterior wall E00495 (CardioNetworks ECHOpedia).webm",
+"ct": "Large pseudoaneurysm of posterior wall",
+"cd": "A3CH: large pseudoaneurysm of posterior wall, spontaneous echocontrast"
+}
+],
+"VSR": [
+{
+"title": "File:Rupture of the ventricular septum E00174 (CardioNetworks ECHOpedia).webm",
+"ct": "Rupture of the ventricular septum",
+"cd": "VSR 1"
+},
+{
+"title": "File:Rupture of the ventricular septum E00175 (CardioNetworks ECHOpedia).webm",
+"ct": "Rupture of the ventricular septum",
+"cd": "VSR 3"
+},
+{
+"title": "File:Rupture of the ventricular septum E00176 (CardioNetworks ECHOpedia).webm",
+"ct": "Rupture of the ventricular septum",
+"cd": "VSR 4"
+},
+{
+"title": "File:Rupture of the ventricular septum E00177 (CardioNetworks ECHOpedia).webm",
+"ct": "Rupture of the ventricular septum",
+"cd": "VSR 8"
+}
+],
+"PMR": [
+{
+"title": "File:Papillary muscle rupture E00649 (CardioNetworks ECHOpedia).webm",
+"ct": "Papillary muscle rupture",
+"cd": "PSAX: mobile fragment of papillary muscle"
+},
+{
+"title": "File:Papillary muscle rupture E00650 (CardioNetworks ECHOpedia).webm",
+"ct": "Papillary muscle rupture",
+"cd": "A5CH"
+},
+{
+"title": "File:Papillary muscle rupture E00651 (CardioNetworks ECHOpedia).webm",
+"ct": "Papillary muscle rupture",
+"cd": "A2CH"
+},
+{
+"title": "File:Papillary muscle rupture E00652 (CardioNetworks ECHOpedia).webm",
+"ct": "Papillary muscle rupture",
+"cd": "A4CH: severe mitral regurgitation, excentric jet"
+}
+],
+"ARVC": [
+{
+"title": "File:ARVC E00129 (CardioNetworks ECHOpedia).webm",
+"ct": "ARVC",
+"cd": "ARVC1"
+},
+{
+"title": "File:ARVD E00297 (CardioNetworks ECHOpedia).webm",
+"ct": "ARVD",
+"cd": "PLAX: right ventricle dilatation in patient with ARVD"
+},
+{
+"title": "File:ARVC E00130 (CardioNetworks ECHOpedia).webm",
+"ct": "ARVC",
+"cd": "ARVC2"
+},
+{
+"title": "File:ARVD E00298 (CardioNetworks ECHOpedia).webm",
+"ct": "ARVD",
+"cd": "PSAX: dilated right ventricle"
+},
+{
+"title": "File:ARVC E00131 (CardioNetworks ECHOpedia).webm",
+"ct": "ARVC",
+"cd": "ARVC4"
+}
+],
+"PEFF": [
+{
+"title": "File:Pericardial effusion, \"swinging heart\" E00667 (CardioNetworks ECHOpedia).webm",
+"ct": "Pericardial effusion, \"swinging heart\"",
+"cd": "PLAX: huge amount of pericardial effusion, \"swinging heart\""
+},
+{
+"title": "File:Pericardial effusion E00672 (CardioNetworks ECHOpedia).webm",
+"ct": "Pericardial effusion",
+"cd": "PLAX"
+},
+{
+"title": "File:Pericardial effusion, \"swinging heart\" E00668 (CardioNetworks ECHOpedia).webm",
+"ct": "Pericardial effusion, \"swinging heart\"",
+"cd": "PSAX"
+},
+{
+"title": "File:Pericardial effusion E00673 (CardioNetworks ECHOpedia).webm",
+"ct": "Pericardial effusion",
+"cd": "PSAX"
+},
+{
+"title": "File:Pericardial effusion, \"swinging heart\" E00669 (CardioNetworks ECHOpedia).webm",
+"ct": "Pericardial effusion, \"swinging heart\"",
+"cd": "A4CH"
+},
+{
+"title": "File:Pericardial effusion E00674 (CardioNetworks ECHOpedia).webm",
+"ct": "Pericardial effusion",
+"cd": "A4CH"
+}
+],
+"TAMP": [
+{
+"title": "File:Compression of right atrium E00364 (CardioNetworks ECHOpedia).webm",
+"ct": "Compression of right atrium",
+"cd": "A4CH: Compression of right atrium by aneurysm of ascending aorta"
+},
+{
+"title": "File:Tamponade E00167 (CardioNetworks ECHOpedia).webm",
+"ct": "Tamponade",
+"cd": "tamponade 2"
+},
+{
+"title": "File:Compression of right atrium E00365 (CardioNetworks ECHOpedia).webm",
+"ct": "Compression of right atrium",
+"cd": "PLAX: large aneurysm of ascending aorta, Bentall in situ"
+},
+{
+"title": "File:Tamponade E00168 (CardioNetworks ECHOpedia).webm",
+"ct": "Tamponade",
+"cd": "tamponade 3"
+},
+{
+"title": "File:Tamponade E00169 (CardioNetworks ECHOpedia).webm",
+"ct": "Tamponade",
+"cd": "tamponade 4"
+}
+],
+"CONSTR": [
+{
+"title": "File:Pericarditis constrictiva E00663 (CardioNetworks ECHOpedia).webm",
+"ct": "Pericarditis constrictiva",
+"cd": "A4CH: pericardial effusion"
+},
+{
+"title": "File:Pericarditis constrictiva E00665 (CardioNetworks ECHOpedia).webm",
+"ct": "Pericarditis constrictiva",
+"cd": "Subcostal view: dilated vena cava inferior, no respiratory variations"
+}
+],
+"ASD": [
+{
+"title": "File:ASD type I E00300 (CardioNetworks ECHOpedia).webm",
+"ct": "ASD type I",
+"cd": "PSAX: ASD type I"
+},
+{
+"title": "File:ASD type II E00308 (CardioNetworks ECHOpedia).webm",
+"ct": "ASD type II",
+"cd": "PLAX: right ventricle enlargement in patient with ASD type II"
+},
+{
+"title": "File:ASD type I E00301 (CardioNetworks ECHOpedia).webm",
+"ct": "ASD type I",
+"cd": "Subcostal view: ASD type I"
+},
+{
+"title": "File:ASD type II E00309 (CardioNetworks ECHOpedia).webm",
+"ct": "ASD type II",
+"cd": "PSAX: right ventricle enlargement and diastolic flattening of the IVS"
+},
+{
+"title": "File:ASD type II E00310 (CardioNetworks ECHOpedia).webm",
+"ct": "ASD type II",
+"cd": "Subcostal view: ASD type II"
+}
+],
+"VSD": [
+{
+"title": "File:Apical VSD E00491 (CardioNetworks ECHOpedia).webm",
+"ct": "Apical VSD",
+"cd": "A4CH: Apical VSD, bidirectional shunt"
+},
+{
+"title": "File:Large VSD, syndrome of Eisenmenger E00397 (CardioNetworks ECHOpedia).webm",
+"ct": "Large VSD, syndrome of Eisenmenger",
+"cd": "PLAX: Large VSD"
+},
+{
+"title": "File:Muscular VSD E00302 (CardioNetworks ECHOpedia).webm",
+"ct": "Muscular VSD",
+"cd": "PSAX: muscular VSD"
+},
+{
+"title": "File:Perimembraneous VSD E00681 (CardioNetworks ECHOpedia).webm",
+"ct": "Perimembraneous VSD",
+"cd": "PSAX with Color Doppler"
+},
+{
+"title": "File:Large VSD, syndrome of Eisenmenger E00398 (CardioNetworks ECHOpedia).webm",
+"ct": "Large VSD, syndrome of Eisenmenger",
+"cd": "PSAX: Color Doppler of large VSD"
+}
+],
+"EBST": [
+{
+"title": "File:Ebstein anomaly E00391 (CardioNetworks ECHOpedia).webm",
+"ct": "Ebstein anomaly",
+"cd": "PLAX: enlarged right ventricle in patient with Ebstein anomaly"
+},
+{
+"title": "File:Ebstein anomaly E00392 (CardioNetworks ECHOpedia).webm",
+"ct": "Ebstein anomaly",
+"cd": "A4CH: high insertion of tricuspid valve, enlarged right atrium and right ventricle"
+},
+{
+"title": "File:Ebstein anomaly E00393 (CardioNetworks ECHOpedia).webm",
+"ct": "Ebstein anomaly",
+"cd": "A4CH: Color Doppler, severe tricuspid regurgitation"
+},
+{
+"title": "File:Ebstein anomaly E00395 (CardioNetworks ECHOpedia).webm",
+"ct": "Ebstein anomaly",
+"cd": "A4CH: high insertion of tricuspid valve"
+}
+],
+"MYX": [
+{
+"title": "File:Giant myxoma in right atrium E00480 (CardioNetworks ECHOpedia).webm",
+"ct": "Giant myxoma in right atrium",
+"cd": "PLAX: giant mobile myxoma in right atrium"
+},
+{
+"title": "File:Giant myxoma in left atrium E00485 (CardioNetworks ECHOpedia).webm",
+"ct": "Giant myxoma in left atrium",
+"cd": "PLAX: giant mobile myxoma in left atrium"
+},
+{
+"title": "File:Myxoma in left atrium E00631 (CardioNetworks ECHOpedia).webm",
+"ct": "Myxoma in left atrium",
+"cd": "PLAX: dilated left ventricle, myxoma in left atrium"
+},
+{
+"title": "File:Giant myxoma in right atrium E00481 (CardioNetworks ECHOpedia).webm",
+"ct": "Giant myxoma in right atrium",
+"cd": "PLAX"
+},
+{
+"title": "File:Giant myxoma in left atrium E00487 (CardioNetworks ECHOpedia).webm",
+"ct": "Giant myxoma in left atrium",
+"cd": "PSAX"
+},
+{
+"title": "File:Myxoma in left atrium E00633 (CardioNetworks ECHOpedia).webm",
+"ct": "Myxoma in left atrium",
+"cd": "A4CH"
+}
+],
+"DISS": [
+{
+"title": "File:30 Aortic dissection E00245 (CardioNetworks ECHOpedia).webm",
+"ct": "30 Aortic dissection",
+"cd": "Subcostal view: dissection flap in abdominal aorta"
+},
+{
+"title": "File:Aortic dissection E00246 (CardioNetworks ECHOpedia).webm",
+"ct": "Aortic dissection",
+"cd": "Suprasternal view: dissection flap in aorta arch"
+},
+{
+"title": "File:Aortic dissection type A E00791 (CardioNetworks ECHOpedia).webm",
+"ct": "Aortic dissection type A",
+"cd": "PLAX: dilated aortic root, dissection flap in ascending aorta"
+},
+{
+"title": "File:Aortic dissection E00248 (CardioNetworks ECHOpedia).webm",
+"ct": "Aortic dissection",
+"cd": "TEE: intramural hematoma of aorta"
+},
+{
+"title": "File:Aortic dissection type A E00794 (CardioNetworks ECHOpedia).webm",
+"ct": "Aortic dissection type A",
+"cd": "A5CH: dilated aortic root, dissection flap in ascending aorta"
+}
+],
+"ROOT": [
+{
+"title": "File:Dilated aortic root and aortic regurgitation E00236 (CardioNetworks ECHOpedia).webm",
+"ct": "Dilated aortic root and aortic regurgitation",
+"cd": "PLAX: dilated aortic root"
+},
+{
+"title": "File:Marfan Syndrome E00551 (CardioNetworks ECHOpedia).webm",
+"ct": "Marfan Syndrome",
+"cd": "PLAX: dilated aortic root"
+},
+{
+"title": "File:Dilated aortic root and aortic regurgitation E00238 (CardioNetworks ECHOpedia).webm",
+"ct": "Dilated aortic root and aortic regurgitation",
+"cd": "A4CH: dilated left ventricle, false tendon in the apex and Chiari network in the right atrium"
+},
+{
+"title": "File:Marfan Syndrome E00554 (CardioNetworks ECHOpedia).webm",
+"ct": "Marfan Syndrome",
+"cd": "PLAX with Color Doppler: moderate aortic regurgitation"
+}
+],
+"SUBM": [
+{
+"title": "File:Subvalvular membrane E00727 (CardioNetworks ECHOpedia).webm",
+"ct": "Subvalvular membrane",
+"cd": "PSAX: subvalvular membrane"
+},
+{
+"title": "File:Subvalvular membrane in left ventricle outflow tract E00911 (CardioNetworks ECHOpedia).webm",
+"ct": "Subvalvular membrane in left ventricle outflow tract",
+"cd": "PLAX: subvalvular membrane in left ventricle outflow tract"
+},
+{
+"title": "File:Subvalvular membrane E00728 (CardioNetworks ECHOpedia).webm",
+"ct": "Subvalvular membrane",
+"cd": "PSAX with Color Doppler: high velocity flow in LVOT"
+},
+{
+"title": "File:Subvalvular membrane in left ventricle outflow tract E00912 (CardioNetworks ECHOpedia).webm",
+"ct": "Subvalvular membrane in left ventricle outflow tract",
+"cd": "PLAX with Color Doppler: high velocity flow in left ventricle outflow tract"
+},
+{
+"title": "File:Subvalvular membrane E00729 (CardioNetworks ECHOpedia).webm",
+"ct": "Subvalvular membrane",
+"cd": "A3CH: subvalvular membrane"
+}
+],
+"PS": [
+{
+"title": "File:Pulmonary valve stenosis E00689 (CardioNetworks ECHOpedia).webm",
+"ct": "Pulmonary valve stenosis",
+"cd": "PLAX: dilated hypertrorhic right ventricle"
+},
+{
+"title": "File:Pulmonary valve stenosis E00690 (CardioNetworks ECHOpedia).webm",
+"ct": "Pulmonary valve stenosis",
+"cd": "PSAX: dilated hypertrorhic right ventricle"
+},
+{
+"title": "File:Pulmonary valve stenosis E00691 (CardioNetworks ECHOpedia).webm",
+"ct": "Pulmonary valve stenosis",
+"cd": "PSAX: systolic flattening of interventricular septum"
+},
+{
+"title": "File:Pulmonary valve stenosis E00692 (CardioNetworks ECHOpedia).webm",
+"ct": "Pulmonary valve stenosis",
+"cd": "PSAX with Color Doppler"
+}
+]
+}
