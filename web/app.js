@@ -399,7 +399,7 @@ function renderEchoPlay() {
   h += opts.map(([k, l]) => { let cls = '', mark = ''; if (R.pick) { if (k === it.label) { cls = 'ok'; mark = '✓'; } else if (k === R.pick) { cls = 'bad'; mark = '✗'; } else cls = 'dim'; } return `<button class="opt ${cls}" data-act="xpick" data-v="${esc(k)}"><span style="flex:1">${esc(l)}</span><b>${mark}</b></button>`; }).join('');
   if (R.pick) {
     const good = R.pick === it.label;
-    h += `<div class="fb ${good ? 'ok' : 'bad'}"><div class="lbl">${good ? 'Helyes' : 'Nem ez'} – ${esc(lab.hu)}</div>${it.hu ? `<div class="txt" style="color:var(--tx)">${esc(it.hu)}</div>` : ''}<div class="txt">${esc(lab.tip)}</div><div class="esc">Forrás: <a href="${esc(it.page)}" target="_blank" rel="noopener">${esc(it.title.replace(/^File:/, ''))}</a> · ${esc(it.artist || 'ismeretlen szerző')} · ${esc(it.license)} · Wikimedia Commons</div></div>`;
+    h += `<div class="fb ${good ? 'ok' : 'bad'}"><div class="lbl">${good ? 'Helyes' : 'Nem ez'} – ${esc(lab.hu)}</div><div class="txt">${esc(lab.tip)}</div>${it.en ? `<div class="esc"><b>Atlasz-leírás (angol):</b> ${esc(it.en)}</div>` : ''}<div class="esc">Forrás: <a href="${esc(it.page)}" target="_blank" rel="noopener">${esc(it.title.replace(/^File:/, ''))}</a> · ${esc(it.artist || 'ismeretlen szerző')} · ${esc(it.license)} · Wikimedia Commons</div></div>`;
     h += `<button class="btn" data-act="xnext">Következő</button>`;
   } else h += `<div class="muted" style="font-size:11px">Forrás: Wikimedia Commons · ${esc(it.license)}</div>`;
   $view.innerHTML = h;

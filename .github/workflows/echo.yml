@@ -3,26 +3,49 @@ on:
   push:
     branches: [main]
     paths: ['tools/echo/fetch.py', 'tools/echo/pick.json', 'tools/echo/mode']
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
+concurrency:
+  group: echo-fetch
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Done already?
+        id: chk
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          pick = set(json.load(open('tools/echo/pick.json')))
+          raw = {m['title'] for m in json.load(open('web/echo/raw.json'))} if os.path.exists('web/echo/raw.json') else set()
+          print('todo=' + str(len(pick - raw)))
+          PY
+      - if: steps.chk.outputs.todo != '0'
+        uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: pip install requests
-      - run: MODE=$(cat tools/echo/mode 2>/dev/null) python -u tools/echo/fetch.py
+      - if: steps.chk.outputs.todo != '0'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install requests
+      - if: steps.chk.outputs.todo != '0'
+        run: MODE=$(cat tools/echo/mode 2>/dev/null) BUDGET_MIN=40 python -u tools/echo/fetch.py
         continue-on-error: true
+      - if: steps.chk.outputs.todo != '0'
+        run: python3 tools/echo/index.py
       - name: Commit
-        if: always()
+        if: steps.chk.outputs.todo != '0'
         run: |
           git config user.name "cardiocase-bot"
           git config user.email "bot@users.noreply.github.com"
           git add web/echo
-          git commit -m "Wikimedia echo set (auto fetch)" || echo "no changes"
+          git commit -m "Echo set update (auto)" || echo "no changes"
           git pull --rebase && git push
+      - if: steps.chk.outputs.todo != '0'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          command: deploy
